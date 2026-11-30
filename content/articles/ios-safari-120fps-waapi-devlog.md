@@ -10,7 +10,7 @@ tags:
 category: DevLog
 ---
 
-做 DeskFleet 移动端的时候，我在 120Hz ProMotion 的 iPhone 上总觉得动效比原生 App 差一口气——一直以为是自己的弹簧或 Vue 渲染性能没写好，直到才知道是 WebKit 默认把 `requestAnimationFrame` 锁在了 60 FPS。这篇文章记录从发现真相、实机对照实验，到用标准 Web Animations API 与原生 `scroll-snap` 把全站弹簧动画和移动端横滑全部带上 120Hz 的完整过程。
+做 DeskFleet 移动端的时候，我在 120Hz ProMotion 的 iPhone 上总觉得动效比原生 App 差一口气——一直以为是自己的弹簧或 Vue 渲染性能没写好，直到才知道是 WebKit 默认把 `requestAnimationFrame` 锁在了 60 FPS。这篇文章记录从发现真相、实机对照实验，到用 `animejs` 的 `waapi.animate()` 与原生 `scroll-snap` 把移动端横向切页、3×2 总览缩放和底部抽屉全部带上 120Hz，并在 iPhone（iOS 18.7）真机上抓出几个隐蔽大坑的完整过程。
 
 <!--more-->
 
@@ -67,67 +67,154 @@ Rida 原文给出的绕过思路包含三件事：
 
 ---
 
-### 真正干净的架构：两条标准路径覆盖全部场景
+### 收口后的干净架构：不造轮子，聚焦移动端三大核心交互
 
-既然 Core Animation 合成器通道本来就是通的，就完全不需要任何费电又脆弱的 hack，只需要把动效按交互形态分成两类：
+验证完 Core Animation 通道确实是通的之后，其实走了点小弯路：一开始兴冲冲地手搓了一套 `spring-waapi.ts` 预采样关键帧执行器，还打算把桌面端的弹窗、遮罩、路由指令也全站一起迁过去。
 
-| 交互形态 | 之前的方式 | 升级后的 120fps 方案 |
+真正准备收口的时候冷静一想，发现完全没必要搞这么重：
+
+- 桌面端浏览器本来就没有 iOS 那个 60fps 锁，铺太大只是徒增维护面；
+- 翻了下项目依赖，发现 `@deskfleet/components` 本身就已经装了 **`animejs@^4.5.0`**——它自带 `waapi.animate()` 和 `spring({ duration: 500, bounce: 0.16 })`，底层正是按 Apple SwiftUI 的解析弹簧模型自动生成 100 个采样点的 CSS `linear(...)` 曲线！
+
+于是果断删掉手搓底座和无关的桌面端改造，整个改动收束到**移动端体感最明显的三个核心交互**（只动了 10 个既有文件，0 个新增文件）：
+
+| 移动端核心交互 | 之前的方式 | 最终的 120Hz 方案 |
 | --- | --- | --- |
-| 离散过渡 & 松手回弹（总览缩放、路由切入、弹窗、遮罩、开关、抽屉回弹） | `requestAnimationFrame` 每帧改 `style` | **WAAPI `element.animate()` 预采样关键帧（`CAKeyframeAnimation`）** |
-| 全屏手指跟手拖拽（移动端窗口左右切页） | `pointermove` + `rAF` + 非 passive `touchmove` | **原生 `overflow-x: auto` + `scroll-snap`** |
-
-#### 为什么选 WAAPI 预采样关键帧，而不是只用 CSS `linear()`？
-
-用物理弹簧模型动态预采样出一组合成器关键帧（步长 `1/60s`，上限 120 帧），再以 `{ duration, easing: 'linear', fill: 'forwards' }` 交给 `element.animate()`，有三个比纯 `linear()` 更实际的好处：
-
-1. **兼容 iOS 16+**：CSS `linear()` 需要 Safari 17.2+，而多关键帧 WAAPI `CAKeyframeAnimation` 从很早的 iOS 版本就支持；
-2. **多轴独立初速度**：总览卡片同时动 `x`、`y`、`scale` 三个轴，中途打断反转时三轴的当前位置和速度各不相同，单条标量 `linear()` 无法表达，而把三轴联合采样进同一个 `transform: translate3d(x, y, 0) scale(s)` 关键帧序列里就完全精确；
-3. **零回流的精确打断**：打断运行中的 WAAPI 动画时，直接读 `animation.currentTime`（单位 ms），把内存里的弹簧状态 `advance(currentTime / 1000)` 推到当前瞬间，立刻拿到精确的 `(position, velocity)`，再起下一段 WAAPI 动画——全程不需要调 `getComputedStyle()` 强迫布局。
+| 窗口左右横滑（`MobileWindowManager`） | `usePointerSwipe` + `rAF` + 非 passive `touchmove` | **原生 `overflow-x: auto` + `scroll-snap-type: x mandatory`** |
+| 3×2 总览缩放（`MobileViewFrame`） | `rAF` 弹簧每帧写内联 `style` | **`animejs` `waapi.animate()` + `spring()` 驱动复合 `transform`** |
+| 底部抽屉（`BottomSheetPanel`） | 全程 JS `rAF` 弹簧 + 手势拖拽 | **外层 WAAPI 弹簧弹性开场 + 内层原生 `scroll-snap` 120Hz 跟手拖拽** |
 
 ---
 
-### 把弹簧动画搬进 WAAPI：顺手踩掉的几个坑
+### `animejs` WAAPI 的头号避坑：千万别写 `x` / `y` / `scale` 简写
 
-把底座抽象成通用的 `createCompositorSpring` 之后，DeskFleet 里从 3×2 总览缩放，到路由切入、弹窗遮罩、开关、抽屉回弹这些纯合成器动效，就都可以共用同一套 120fps 执行器了。不过真落到业务代码里，还是踩了不少细节坑：
+用 `animejs` 的 `waapi.animate()` 改造 3×2 总览缩放（`MobileViewFrame.vue`）时，第一个坑就非常致命：
 
-1. **动画期间千万别顺手改非合成器属性**：以前总览卡片表面每帧都在算 `borderRadius: 12 / scale`，标题栏每帧都在改 `width: sourceWidth * scale`。改成按目标态直接定值，动画期间只让表面和标题共用同一组弹簧同步跑纯 `transform`，立刻消除逐帧重绘和布局回流。
-2. **收尾时清理 `fill: 'forwards'`**：WAAPI 用 `fill: 'forwards'` 可以避免动画结束与 `onfinish` 回调之间闪一帧，但在 `onfinish` 里把最终样式写回内联 `style` 后，必须马上 `animation.cancel()`，否则残留的 `forwards` 动画层会盖住后续拖拽写入的内联样式。
-3. **吞掉取消动画时的 `AbortError`**：调用 `animation.cancel()` 会让规范里的 `animation.finished` Promise reject 一个 `AbortError`。在 `element.animate()` 返回后补一句 `animation.finished?.catch(() => {})` 就清净了。
-4. **首帧 `< 8ms` 保护**：如果动画刚启动还没画出 120Hz 的第一帧（约 8ms）就被连续状态更新打断，直接把小于 8ms 的 `currentTime` 视为 `0`，避免画面明明还在起点、弹簧内部却提前往前跳了一步。
-5. **用 `Animation.prototype.commitStyles` 做能力检测**：在真实浏览器里（iOS Safari 14.5+ / Chrome 84+ / Firefox 80+）走 Core Animation WAAPI，在不支持完整 WAAPI 的无头或 `happy-dom` 环境里自动退回 `rAF`，同一套物理曲线两边行为完全一致：
+**绝对不能图省事写 `x`、`y`、`scale` 简写。**
+
+Anime.js 的独立变换简写底层会通过 `CSS.registerProperty` 去动画化 `--translateX` 这类 CSS 自定义属性，而在 Safari 上自定义属性动画会**直接退回主线程 60fps**，前功尽弃。必须老老实实把起止状态拼成完整的复合 `transform` 关键帧，Safari 才会稳稳交给 Core Animation 跑满 120fps：
 
 ```ts
-function supportsCompositorWaapi(element: HTMLElement): boolean {
-  if (typeof element.animate !== 'function') return false
-  if (Object.prototype.hasOwnProperty.call(element, 'animate')) return true
-  return typeof Animation !== 'undefined' && typeof Animation.prototype.commitStyles === 'function'
+const motionEase = spring({ duration: 500, bounce: 0.16 })
+
+// 必须传复合 transform（不能用 x / y / scale 简写），Safari 才会走 Core Animation 120fps
+surfaceAnim = waapi.animate(surface, {
+  transform: [
+    `translate3d(${from.x}px, ${from.y}px, 0) scale(${from.scale})`,
+    `translate3d(${target.x}px, ${target.y}px, 0) scale(${target.scale})`,
+  ],
+  ease: motionEase,
+  onComplete: () => {
+    surfaceAnim = null
+    surface.style.transform = toSurface
+    setMoving(false)
+  },
+})
+// 取消运行中的 WAAPI 动画时 finished Promise 会 reject AbortError，顺手吞掉
+surfaceAnim.animations.forEach(a => a.finished?.catch(() => {}))
+```
+
+顺手再记两个细节：
+
+- **中途打断无缝接力**：动画还没播完就被再次点击时，直接通过 `new DOMMatrixReadOnly(getComputedStyle(el).transform)` 读出当前视觉上的 `(m41, m42, a)`，叠加坐标系偏移后再起下一段 `waapi.animate()`；
+- **动画期间别每帧改非合成器属性**：以前卡片表面每帧都在重算 `borderRadius: 12 / scale`，标题栏每帧都在改 `width: sourceWidth * scale`，改成按目标态直接定值，动画期间只让表面和标题栏同步跑纯 `transform`，彻底告别逐帧重绘与回流。
+
+---
+
+### 横向切页：交回原生 `scroll-snap` 并甩掉历史包袱
+
+WAAPI 搞定了点击触发的总览缩放，但手指粘着屏幕左右切页时，只要还是 `pointermove` + `rAF` 逐帧改 `transform`，拖动过程就永远卡在 60Hz。
+
+把 `MobileWindowManager.vue` 和 `useMobileViewportSwipe.ts` 切回原生横向 `scroll-snap` 之后，整个链路反而清爽了一大截：
+
+- **拿掉 JS 拖拽拦截**：删掉 `usePointerSwipe`、非 passive 的 `touchmove` 监听和 JS 弹簧横滑，只留 `{ passive: true }` 的 `scroll` 和 `scrollend`——手指刚滑过 4px 就懒预热相邻视图（依然不会提前拉起终端、远程桌面或网页预览连接），停稳后由 `scrollend`（辅以 120ms 防抖兼容旧内核）同步选中页，代码切页直接调原生 `scrollTo({ left, behavior: 'smooth' })`。
+- **原生分页与 3×2 总览的双轴坐标衔接**：正常切页态启用 `overflow-x: auto; scroll-snap-type: x mandatory;` 并铺一层等宽吸附槽，横滑全程交给 `UIScrollView` 跑满 120Hz；但此时舞台正停在 `scrollLeft = activeIndex * viewportWidth`，如果切进总览直接把 `scrollLeft` 归零，卡片会先瞬移一截再缩放。给 `MobileViewFrame` 补上横向 `scrollOriginX`（与原来的纵向 `scrollOrigin` 组成双轴 rebase）：进总览前把当前 `scrollLeft` 扣进 `scrollOriginX`，无跳变换算到新坐标系再直接起飞 120fps 缩放；退出总览则等 6 张卡片落定后再切回原生分页并精准对齐 `scrollLeft`。
+- **一刀删光全局 `touch-action` 白名单**：以前为了不让浏览器抢走横向手势，不得不在 `styles.css` 里给移动端视口全局锁 `touch-action: pan-y`，再写一长串白名单给代码块、表格、Diff、数学公式开绿灯。换成原生 `scroll-snap` 后，内外层横向滚动链全交回浏览器原生仲裁，那段脆弱的白名单整段删掉，只留 Mermaid、图片/3D、Office 画布区域的 `touch-action: none`。
+
+---
+
+### 底部抽屉：WAAPI + 原生 `scroll-snap` 混合架构，以及真机踩出的三个坑
+
+整个改造里最有意思、也最费劲的其实是底部抽屉（`BottomSheet.vue` / `BottomSheetPanel.vue`）。
+
+为什么不能只用一种方案？因为两个需求撞车了：
+
+- **纯原生 `scroll-snap`**：手指下拉跟手丝滑 120Hz，但程序调用 `scrollTo({ behavior: 'smooth' })` 打开时只能走系统平滑滚动，**没有弹簧的过冲回弹感**；
+- **纯 JS 拖拽 + WAAPI**：打开有弹性，但手指往下拉的那段过程在 iOS 上会掉回 **60Hz**。
+
+所以最终做成了一套**混合架构**：
+
+- **外层 `.bottom-sheet-stage`** 用 `waapi.animate()` + `spring({ duration: 500, bounce: 0.16 })` 跑 120fps 弹性开场（并在底部多挂一条 `top-full h-12` 的补底条，防止弹簧向上过冲时底边露白）；
+- **内层 `.bottom-sheet-scroller`** 放原生 `overflow-y: auto; scroll-snap-type: y mandatory`（上方一个 `100dvh` 的透明关闭槽 + 下方 `88dvh` 的抽屉本体），开场落位后自然交接给 `UIScrollView` 做 120Hz 跟手下拉与吸附关闭。
+
+想法很美好，结果放到 iPhone（iOS 18.7, 120Hz ProMotion）真机上一顿猛测，连续踩出来三个非常经典的坑：
+
+#### 坑 1：不能在滚动容器内部做 `transform: translate3d`
+
+一开始把 WAAPI 的 `translate3d` 直接加在了 `.bottom-sheet-scroller` 里面的抽屉节点上，结果开场动画直接抽风——因为内部子元素的 `translate3d` 会动态撑大滚动容器的 `scrollHeight`，`scroll-snap-align: end` 又会实时追着滚动把位移抵消掉。把 WAAPI 动画拎到外层 `.bottom-sheet-stage`，内外层彻底解耦，问题立刻消失。
+
+#### 坑 2：蒙层 `CABackdropLayer` 关闭末尾闪烁
+
+背景蒙层以前挂了 `will-change: opacity`，结果抽屉关到最后几帧时，iOS 的 `CABackdropLayer` 模糊层会突然闪一下。去掉 `will-change: opacity`，改为跟着进度同步显式插值 `opacity` 和 `backdrop-filter: blur(0~3px)`（进度 `<= 0.005` 时直接设成 `none`），末尾收口就彻底干净了。
+
+#### 坑 3：最隐蔽的 `UIScrollView` 吸附时序坑（靠真机埋点才抓到）
+
+前两个坑修完后，真机试玩时偶尔还是会复现一个特别玄学的现象：**刚打开抽屉马上往下拉，松手后抽屉居然稳稳悬停在画面正中间，或者干等 2 秒才慢吞吞收回去**；但只要打开后停一两秒再拉，就百分之百正常。
+
+对着代码猜了几轮、加了几段防御逻辑反而越改越乱，干脆在本地预览服里挂了一个同源虚拟模块（绕开 `script-src 'self'` 的 CSP 限制），把真机 iPhone 上每一帧的 `touchstart`、`scroll`、`touchend` 和 `scrollTop` 全打成遥测日志。日志一出来，真相瞬间明了：
+
+- `spring({ duration: 500, bounce: 0.16 })` 虽然大概 **365ms** 肉眼就已经完全停稳了，但物理意义上的 `settlingDuration` 长达 **940ms**——后半段全是不超过 `2px` 的细微过冲拖尾；
+- 真机上我在打开后第 **766ms** 伸手下拉，眼睛看抽屉早就停好了，但代码里 `openAnim` 还没彻底结束。原先的中途接管逻辑看到 `openAnim` 还在，就把 `scroll-snap-type` 临时设成 `none`，打算等到 `touchend` 再恢复；
+- 问题在于：**iOS 的 `UIScrollView` 在手指离开屏幕的那一瞬间（JS 的 `touchend` 回调还没跑之前）就已经算好本次滑动的吸附目标了！** 于是 `UIScrollView` 看到 `scroll-snap-type: none`，把整次下拉当成了普通无吸附滚动，自由滑行了足足 **2.1 秒**，最后停在 `scrollTop: 138` 的半空里。
+
+定位到根因之后，修法干净得离谱（删掉之前盲猜的防御代码后反而净减了 1 行）：
+
+1. **拖尾期直接放行**：如果 `touchstart` 时弹簧离终点已经不到 `2px`（`currentY <= 2`，处于过冲/拖尾期），`scrollTop` 本来就已经在 `max`，直接取消动画完事，**完全不碰 `scroll-snap-type` 和 `scrollTop`**；
+2. **真·半空拦截提前恢复 snap**：只有真的在半空抓住了抽屉（`currentY > 2`），才在 `touchstart` 瞬间临时挂起 snap 换算 `scrollTop`；一旦手指拖出 `4px` 以上，就在 `scroll` 里**赶在 `touchend` 之前**立刻恢复 `scroll-snap-type: y mandatory`，让 `UIScrollView` 松手时照常原生吸附；如果只是半空轻点一下没拖动就松手，就在 `touchend` 当帧立刻 `scrollTo` 归位。
+
+```ts
+function handleTouchStart(): void {
+  if (!openAnim || !props.open) return
+  const el = scrollerRef.value
+  const max = maxScrollTop()
+  const currentY = readStageY()
+  stopOpenAnim()
+  if (stageRef.value) stageRef.value.style.transform = ''
+  if (!el || max <= 0) return
+  // 弹簧已进入 <= 2px 的过冲/拖尾期，scrollTop 本就在 max，绝不碰 scroll-snap-type
+  if (currentY <= 2) {
+    applyBackdrop(1)
+    return
+  }
+  snapSuspended = true
+  handoffTop = Math.max(0, Math.min(max, max - currentY))
+  el.style.scrollSnapType = 'none'
+  el.scrollTop = handoffTop
+  applyBackdrop(handoffTop / max)
+}
+
+function handleScroll(): void {
+  if (openAnim || !present.value || !scrollerRef.value) return
+  const max = maxScrollTop()
+  if (max <= 0) return
+  const top = scrollerRef.value.scrollTop
+  applyBackdrop(top / max)
+  // 真·半空拦截拖动超过 4px 后，赶在 touchend 之前恢复原生 mandatory snap
+  if (snapSuspended && Math.abs(top - handoffTop) >= 4) restoreSnap()
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(settleScroll, SETTLE_MS)
 }
 ```
 
-底座顺了以后，推广到全站其实非常轻松：
-
-- **指令层自动分流**：像 `v-spring` 这种通用指令，直接按属性名做一层白名单判断——命中 `opacity`、`transform`、`translate`、`scale`、`rotate`（比如开关、悬停位移、路由切入、浮层弹出）就自动走 120fps WAAPI，其余属性照旧走 `rAF`，业务调用方一行代码都不用改；
-- **多元素共享同一根弹簧**：弹窗、遮罩、底部抽屉这些组件，让背景遮罩的 `opacity` 和面板本体的 `scale` / `translateY` 绑定到同一个弹簧实例上同步起飞；抽屉下拉跟手时直接写内联样式并记录速度，松手那一刻把释放初速度无缝交给 WAAPI，回弹和关闭终于不会掉回 60fps 了。
-
----
-
-### 把全屏横滑交回原生 `scroll-snap`
-
-WAAPI 搞定了所有“点击触发”和“松手回弹”的动效，但移动端还有一个最显眼的场景：**全屏手指跟手左右切页**。只要还是靠 `pointermove` + `rAF` 逐帧改 `transform`，在 iOS 默认 60fps 开关下，手指拖着页面走的那段过程就永远只有 60Hz。
-
-于是把移动端的窗口横滑彻底切回了原生横向 `scroll-snap`：
-
-- **拿掉 JS 拖拽拦截**：删掉 `usePointerSwipe`、非 passive 的 `touchmove` 和 JS 弹簧横滑，只保留 `{ passive: true }` 的 `scroll` 和 `scrollend` 监听——手指刚滑过 4px 就懒预热相邻页面（同时依然避免提前拉起终端、远程桌面或网页预览连接），停稳后通过 `scrollend`（辅以 120ms 防抖兼容旧内核）同步当前选中页；代码切页则直接走原生 `scrollTo({ left, behavior: 'smooth' })`。
-- **原生分页与 3×2 总览的无缝衔接**：这是整段改造里最容易跳帧的接缝。正常切页时容器启用 `overflow-x: auto; scroll-snap-type: x mandatory;` 并铺一层等宽吸附槽，全程交给 iOS 原生 `UIScrollView` 合成器跑满 120Hz；而当前页面可能停在 `scrollLeft = activeIndex * viewportWidth`，如果切进总览网格直接把 `scrollLeft` 归零，卡片会先瞬移一截再缩放。解法是给卡片补上横向 `scrollOriginX`（与原有的纵向 `scrollOrigin` 组成双轴坐标原点 rebase）：进总览前先把当时的 `scrollLeft` 扣进 `scrollOriginX`，让弹簧无跳变地换算到新坐标系再直接起飞 120fps 的 3×2 缩放；退出总览则等 6 张卡片的 WAAPI 缩放落定，再切回原生分页并精准对齐 `scrollLeft`。
-- **顺手甩掉一堆历史包袱**：以前为了不让浏览器抢走横向手势，不得不在 CSS 里给移动端视口全局锁死 `touch-action: pan-y`，再写一长串白名单给代码块、表格、Diff 和横向滚动区开绿灯。换成原生 `scroll-snap` 后，嵌套横向滚动链直接交给浏览器原生仲裁，整段脆弱的白名单一刀删光，只留下 Mermaid、图片/3D、Office 画布区域的 `touch-action: none`。
+修完之后回到真机 iPhone（iOS 18.7, 120Hz ProMotion）上各种刁钻时机狂拉猛拽——刚点开半空截胡、拖尾期秒拉、快滑甩手关闭、蒙层渐隐——全都是稳稳当当的 120Hz 原生手感，再也没悬停过。
 
 ---
 
 ### 写在最后
 
-现在不需要关 Safari 里的任何隐藏开关，也不用碰任何私有 API，在 120Hz 的 iPhone 上打开 DeskFleet，全屏左右横滑、3×2 总览缩放，以及全站的路由切入、弹窗和抽屉回弹终于都统一到了顺滑的高刷手感。
+现在不需要关 Safari 里的任何隐藏开关，也不用碰任何私有 API，在 120Hz 的 iPhone 上打开 DeskFleet，横向切页、3×2 总览缩放和底部抽屉这三个最高频的移动端交互，终于都稳稳跑在了 120Hz 上。
 
-回过头看，折腾一圈下来最深的感受反而是：最稳的高刷方案往往不是各种奇技淫巧，而是先搞清楚浏览器渲染管线的真实边界，再顺着标准规范走——**该归合成器的交给 WAAPI，该归原生滚动的交给 `scroll-snap`**。
+折腾一圈下来最深的感受其实有两条：第一，最稳的高刷方案往往不是奇技淫巧，而是弄明白浏览器渲染管线的真实边界后顺着标准规范走——**该归合成器的交给 WAAPI（别忘了传复合 `transform`），该归原生滚动的交给 `scroll-snap`**；第二，遇到真机上玄学的交互时序 bug，与其对着代码盲猜加补丁，不如直接上帧级埋点，往往一眼就能看到真相。
 
 顺便一提，这篇博客的整理和润色是交给 Gemini 4 Neon 帮忙写的——不得不说它说话真的太人类了，只是简单翻了一下我以前的文章，写出来的语气就能这么像我 ww
 
@@ -135,5 +222,6 @@ WAAPI 搞定了所有“点击触发”和“松手回弹”的动效，但移�
 
 - [DeskFleet 官网](https://www.deskfleet.org/zh/)
 - 原文启发：[Bypassing iOS Safari's 60 FPS Limit to Build Web Applications That Feel Native](https://rida.dev/blog/bypassing-ios-safari-60-fps-limit)
+- [Anime.js v4 - Web Animation API (`waapi`)](https://animejs.com/documentation/web-animation-api)
 - [MDN - Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Animations_API)
 - [MDN - CSS Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll_snap)
