@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{n as e}from"./D8wEwoQv.js";import{A as t,L as n,Y as r}from"#entry";import{t as i}from"./o6tQueL3.js";var a=n({__name:`index`,setup(n){return e({title:`标签`}),(e,n)=>(r(),t(i,{"show-type":`tags`}))}});export{a as default};

@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{t as e}from"./Dce47hNY.js";import{t}from"./D8wEwoQv.js";import{A as n,L as r,M as i,Q as a,T as o,Y as s,_t as c,k as l,t as u}from"#entry";import{t as d}from"./7VNI1Qhy.js";var f={class:`posts-container`},p={class:`posts-column`},m=u(r({__name:`index`,setup(r){let{posts:u}=e();return t({titleTemplate:`%s`,title:`柠喵的布洛阁`}),(e,t)=>(s(),i(`div`,f,[l(`div`,p,[(s(!0),i(o,null,a(c(u),e=>(s(),n(d,{key:e.path,data:e},null,8,[`data`]))),128))])]))}}),[[`__scopeId`,`data-v-fcdc343c`]]);export{m as default};
