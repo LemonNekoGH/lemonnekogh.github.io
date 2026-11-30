@@ -55,7 +55,7 @@ Rida 原文给出的绕过思路包含三件事：
 
 网上关于“默认开启 60fps 限制时，CSS / WAAPI 的 `transform` 动画到底跑 60fps 还是 120fps”说法互相打架。与其猜文档，不如直接写个同屏对照页，放进 Capacitor App 的 `WKWebView` 里肉眼实测。
 
-如果你现在正用 120Hz 的 iPhone 看这篇文章，可以直接在下面的交互组件里亲自对比（无需关闭任何 Safari 开关）：
+如果你现在正用 **120Hz ProMotion 的 iPhone / iPad** 看这篇文章，可以直接在下面的交互组件里亲自对比（无需关闭任何 Safari 开关）。如果是桌面端或 Android 的高刷屏，浏览器本来就没把 `rAF` 锁在 60fps，四条跑起来都会一样丝滑；60Hz 屏幕则受限于显示器本身刷新率——所以这个对比基本只有 120Hz 的 iOS 设备能一眼看出差别：
 
 <ios120fps-demo></ios120fps-demo>
 
@@ -67,16 +67,16 @@ Rida 原文给出的绕过思路包含三件事：
 
 ---
 
-### 收口后的干净架构：不造轮子，聚焦移动端三大核心交互
+### 最终方案：不造轮子，只改移动端最关键的三个交互
 
-验证完 Core Animation 通道确实是通的之后，其实走了点小弯路：一开始兴冲冲地手搓了一套 `spring-waapi.ts` 预采样关键帧执行器，还打算把桌面端的弹窗、遮罩、路由指令也全站一起迁过去。
+验证完 Core Animation 通道确实是通的之后，其实走了点弯路：一开始让 AI 兴冲冲地手搓了一套 `spring-waapi.ts` 预采样关键帧执行器，还顺带把桌面端的弹窗、遮罩、路由指令也全站一起迁了一遍。
 
-真正准备收口的时候冷静一想，发现完全没必要搞这么重：
+直到看到 AI 一下子改出上千行 diff，才猛地冷静下来一想——等等，真的有必要搞这么重吗？
 
-- 桌面端浏览器本来就没有 iOS 那个 60fps 锁，铺太大只是徒增维护面；
+- 桌面端浏览器本来就没有 iOS 那个 60fps 锁，铺太大只是徒增维护成本；
 - 翻了下项目依赖，发现 `@deskfleet/components` 本身就已经装了 **`animejs@^4.5.0`**——它自带 `waapi.animate()` 和 `spring({ duration: 500, bounce: 0.16 })`，底层正是按 Apple SwiftUI 的解析弹簧模型自动生成 100 个采样点的 CSS `linear(...)` 曲线！
 
-于是果断删掉手搓底座和无关的桌面端改造，整个改动收束到**移动端体感最明显的三个核心交互**（只动了 10 个既有文件，0 个新增文件）：
+于是果断删掉手搓底座和无关的桌面端改动，只留下**移动端体感最明显的三个交互**（一共只改了 10 个既有文件，一个新文件都没加）：
 
 | 移动端核心交互 | 之前的方式 | 最终的 120Hz 方案 |
 | --- | --- | --- |
@@ -125,7 +125,7 @@ surfaceAnim.animations.forEach(a => a.finished?.catch(() => {}))
 
 WAAPI 搞定了点击触发的总览缩放，但手指粘着屏幕左右切页时，只要还是 `pointermove` + `rAF` 逐帧改 `transform`，拖动过程就永远卡在 60Hz。
 
-把 `MobileWindowManager.vue` 和 `useMobileViewportSwipe.ts` 切回原生横向 `scroll-snap` 之后，整个链路反而清爽了一大截：
+把 `MobileWindowManager.vue` 和 `useMobileViewportSwipe.ts` 切回原生横向 `scroll-snap` 之后，代码反而清爽了一大截：
 
 - **拿掉 JS 拖拽拦截**：删掉 `usePointerSwipe`、非 passive 的 `touchmove` 监听和 JS 弹簧横滑，只留 `{ passive: true }` 的 `scroll` 和 `scrollend`——手指刚滑过 4px 就懒预热相邻视图（依然不会提前拉起终端、远程桌面或网页预览连接），停稳后由 `scrollend`（辅以 120ms 防抖兼容旧内核）同步选中页，代码切页直接调原生 `scrollTo({ left, behavior: 'smooth' })`。
 - **原生分页与 3×2 总览的双轴坐标衔接**：正常切页态启用 `overflow-x: auto; scroll-snap-type: x mandatory;` 并铺一层等宽吸附槽，横滑全程交给 `UIScrollView` 跑满 120Hz；但此时舞台正停在 `scrollLeft = activeIndex * viewportWidth`，如果切进总览直接把 `scrollLeft` 归零，卡片会先瞬移一截再缩放。给 `MobileViewFrame` 补上横向 `scrollOriginX`（与原来的纵向 `scrollOrigin` 组成双轴 rebase）：进总览前把当前 `scrollLeft` 扣进 `scrollOriginX`，无跳变换算到新坐标系再直接起飞 120fps 缩放；退出总览则等 6 张卡片落定后再切回原生分页并精准对齐 `scrollLeft`。
@@ -155,13 +155,13 @@ WAAPI 搞定了点击触发的总览缩放，但手指粘着屏幕左右切页�
 
 #### 坑 2：蒙层 `CABackdropLayer` 关闭末尾闪烁
 
-背景蒙层以前挂了 `will-change: opacity`，结果抽屉关到最后几帧时，iOS 的 `CABackdropLayer` 模糊层会突然闪一下。去掉 `will-change: opacity`，改为跟着进度同步显式插值 `opacity` 和 `backdrop-filter: blur(0~3px)`（进度 `<= 0.005` 时直接设成 `none`），末尾收口就彻底干净了。
+背景蒙层以前挂了 `will-change: opacity`，结果抽屉关到最后几帧时，iOS 的 `CABackdropLayer` 模糊层会突然闪一下。去掉 `will-change: opacity`，改为跟着进度同步显式插值 `opacity` 和 `backdrop-filter: blur(0~3px)`（进度 `<= 0.005` 时直接设成 `none`），关到底的时候就彻底干净了。
 
 #### 坑 3：最隐蔽的 `UIScrollView` 吸附时序坑（靠真机埋点才抓到）
 
 前两个坑修完后，真机试玩时偶尔还是会复现一个特别玄学的现象：**刚打开抽屉马上往下拉，松手后抽屉居然稳稳悬停在画面正中间，或者干等 2 秒才慢吞吞收回去**；但只要打开后停一两秒再拉，就百分之百正常。
 
-对着代码猜了几轮、加了几段防御逻辑反而越改越乱，干脆在本地预览服里挂了一个同源虚拟模块（绕开 `script-src 'self'` 的 CSP 限制），把真机 iPhone 上每一帧的 `touchstart`、`scroll`、`touchend` 和 `scrollTop` 全打成遥测日志。日志一出来，真相瞬间明了：
+把现象丢给 AI 修了几轮，结果因为 AI 没法自己上手触发这个卡在 iOS 触摸时序里的 bug，只能对着代码盲猜，改来改去越补越乱、完全不知道怎么回事。我突然想到：既然我这边一拉就能触发，干脆让它在本地预览服里挂个同源虚拟模块做埋点（顺手绕开 `script-src 'self'` 的 CSP 限制），把真机 iPhone 上每一帧的 `touchstart`、`scroll`、`touchend` 和 `scrollTop` 全打成日志回传给它。日志一出来，真相瞬间明了：
 
 - `spring({ duration: 500, bounce: 0.16 })` 虽然大概 **365ms** 肉眼就已经完全停稳了，但物理意义上的 `settlingDuration` 长达 **940ms**——后半段全是不超过 `2px` 的细微过冲拖尾；
 - 真机上我在打开后第 **766ms** 伸手下拉，眼睛看抽屉早就停好了，但代码里 `openAnim` 还没彻底结束。原先的中途接管逻辑看到 `openAnim` 还在，就把 `scroll-snap-type` 临时设成 `none`，打算等到 `touchend` 再恢复；

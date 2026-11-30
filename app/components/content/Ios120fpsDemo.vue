@@ -27,6 +27,13 @@
       </span>
     </div>
 
+    <div
+      v-if="rafFps !== null && rafFps >= 90"
+      class="probe-env-note"
+    >
+      当前浏览器 rAF 已跑在 {{ rafFps }} fps（未触发 iOS 的 60fps 限制），四条轨道会一样顺滑；要肉眼看到红条与其他三条的反差，需在默认设置下的 120Hz iPhone / iPad Safari 中打开。
+    </div>
+
     <div class="probe-tabs">
       <button
         type="button"
@@ -1097,6 +1104,14 @@ onBeforeUnmount(() => {
 }
 .probe-pill.warn b {
   color: #b45309;
+}
+.probe-env-note {
+  padding: 10px 16px;
+  background: #fffbeb;
+  border-bottom: 2px solid var(--p-border);
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .probe-tabs {
