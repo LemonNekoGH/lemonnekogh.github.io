@@ -1,25 +1,83 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   to: string
   title: string
   date: string
   description?: string
 }>()
 
-const { begin } = usePageTransition()
+const { begin, waitForCover, finish } = usePageTransition()
 
-function handleClick(event: MouseEvent) {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+const FLY_MS = 300
+const isFlying = ref(false)
+let flyStartedAt = 0
+let flyFallback: ReturnType<typeof setTimeout> | undefined
 
-  begin()
+function isPlainClick(event: MouseEvent | PointerEvent) {
+  return event.button === 0
+    && !event.metaKey
+    && !event.ctrlKey
+    && !event.shiftKey
+    && !event.altKey
 }
+
+function startFlight() {
+  if (isFlying.value) return
+
+  isFlying.value = true
+  flyStartedAt = performance.now()
+  clearTimeout(flyFallback)
+  flyFallback = setTimeout(() => {
+    isFlying.value = false
+  }, FLY_MS + 200)
+}
+
+function handlePointerUp(event: PointerEvent) {
+  if (isPlainClick(event)) startFlight()
+}
+
+async function handleClick(event: MouseEvent) {
+  if (!isPlainClick(event)) return
+
+  event.preventDefault()
+  startFlight()
+
+  const remaining = Math.max(0, FLY_MS - (performance.now() - flyStartedAt))
+  await new Promise(resolve => setTimeout(resolve, remaining))
+
+  clearTimeout(flyFallback)
+  begin({ manual: true })
+  await waitForCover()
+
+  try {
+    await navigateTo(props.to)
+
+    const startedAt = performance.now()
+    while (!document.querySelector('article h1') && performance.now() - startedAt < 2000) {
+      await new Promise(requestAnimationFrame)
+    }
+
+    await nextTick()
+    requestAnimationFrame(() => finish())
+  }
+  catch {
+    isFlying.value = false
+    finish()
+  }
+}
+
+onBeforeUnmount(() => {
+  clearTimeout(flyFallback)
+})
 </script>
 
 <template>
   <NuxtLink
     :to="to"
+    :class="isFlying ? 'is-flying' : ''"
     class="surface post-card group relative block cursor-pointer p-5 no-underline text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-    @click="handleClick"
+    @pointerup.capture="handlePointerUp"
+    @click.capture="handleClick"
   >
     <span
       aria-hidden="true"

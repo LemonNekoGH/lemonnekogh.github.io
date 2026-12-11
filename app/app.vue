@@ -15,7 +15,6 @@
 <script setup lang="ts">
 const route = useRoute()
 const { public: { siteUrl } } = useRuntimeConfig()
-
 useSeoMeta({
   ogType: 'website',
   ogSiteName: '柠喵的布洛阁',

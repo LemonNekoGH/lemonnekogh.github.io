@@ -75,7 +75,7 @@
   --space-16: 4rem;
 
   /* Layout. */
-  --layout-page: 1220px;
+  --layout-page: 900px;
   --layout-content: 900px;
   --layout-gutter: var(--space-5);
   --layout-gutter-md: var(--space-8);

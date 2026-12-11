@@ -8,50 +8,38 @@
       <div
         ref="layer"
         class="page-transition-layer h-full w-full bg-preloader-blue"
-        :class="leaving
-          ? 'origin-right scale-x-0'
-          : covering
-            ? 'origin-left scale-x-100'
-            : 'origin-left scale-x-0'"
-        @transitionend="handleTransitionEnd"
+        :class="leaving ? 'page-transition-layer-leaving' : 'page-transition-layer-entering'"
+        @animationend="handleAnimationEnd"
       />
     </div>
   </Teleport>
 </template>
 
 <script setup lang="ts">
-const { active, leaving, finish, reset } = usePageTransition()
+const { active, leaving, manual, markCovered, finish, reset } = usePageTransition()
 const nuxtApp = useNuxtApp()
+const route = useRoute()
 const layer = useTemplateRef<HTMLElement>('layer')
-const covering = ref(false)
-
-const MIN_VISIBLE_MS = 650
 
 let stopPageHook: (() => void) | undefined
+let startedPath = ''
 let finishTimer: ReturnType<typeof setTimeout> | undefined
 let hideTimer: ReturnType<typeof setTimeout> | undefined
-let minVisibleTimer: ReturnType<typeof setTimeout> | undefined
-let visibleSince = 0
 
 watch(active, (isActive) => {
   if (!isActive) {
     stopPageHook?.()
     stopPageHook = undefined
-    covering.value = false
     clearTimeout(finishTimer)
     clearTimeout(hideTimer)
-    clearTimeout(minVisibleTimer)
     return
   }
 
-  visibleSince = performance.now()
-  covering.value = false
-  nextTick(() => {
-    requestAnimationFrame(() => {
-      if (active.value && !leaving.value) covering.value = true
-    })
+  startedPath = route.path
+  stopPageHook = nuxtApp.hook('page:finish', () => {
+    if (manual.value || route.path === startedPath) return
+    finish()
   })
-  stopPageHook = nuxtApp.hook('page:finish', finishAfterMinimum)
   finishTimer = setTimeout(finish, 5000)
 })
 
@@ -62,27 +50,23 @@ watch(leaving, (isLeaving) => {
   hideTimer = setTimeout(reset, 800)
 })
 
-function finishAfterMinimum() {
-  const remaining = MIN_VISIBLE_MS - (performance.now() - visibleSince)
-  if (remaining <= 0) {
-    finish()
+function handleAnimationEnd(event: AnimationEvent) {
+  if (event.target !== layer.value) return
+
+  if (event.animationName === 'page-transition-in') {
+    markCovered()
     return
   }
 
-  clearTimeout(minVisibleTimer)
-  minVisibleTimer = setTimeout(finish, remaining)
-}
-
-function handleTransitionEnd(event: TransitionEvent) {
-  if (event.target !== layer.value || !leaving.value) return
-  clearTimeout(hideTimer)
-  reset()
+  if (event.animationName === 'page-transition-out' && leaving.value) {
+    clearTimeout(hideTimer)
+    reset()
+  }
 }
 
 onBeforeUnmount(() => {
   stopPageHook?.()
   clearTimeout(finishTimer)
   clearTimeout(hideTimer)
-  clearTimeout(minVisibleTimer)
 })
 </script>

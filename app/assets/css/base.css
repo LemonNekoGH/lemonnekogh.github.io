@@ -62,9 +62,30 @@ button {
   width: var(--space-2);
 }
 
-.group:active .card-progress-bar {
+.group:active .card-progress-bar,
+.post-card.is-flying .card-progress-bar {
   width: 100%;
   background-color: var(--color-preloader-pink);
+}
+
+.post-card.is-flying .card-progress-bar {
+  transform-origin: left center;
+  transition: none;
+  animation: card-progress-fly 300ms cubic-bezier(1, 0, 1, 0) forwards;
+}
+
+.post-card.is-flying {
+  z-index: 10;
+}
+
+@keyframes card-progress-fly {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(8);
+  }
 }
 
 .post-card-content {
@@ -76,7 +97,36 @@ button {
 }
 
 .page-transition-layer {
-  transition: transform var(--duration-page-overlay) var(--ease-out);
+  transform-origin: left center;
+}
+
+.page-transition-layer-entering {
+  animation: page-transition-in var(--duration-page-overlay) var(--ease-out) both;
+}
+
+.page-transition-layer-leaving {
+  transform-origin: right center;
+  animation: page-transition-out var(--duration-page-overlay) var(--ease-out) both;
+}
+
+@keyframes page-transition-in {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes page-transition-out {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .progress-fill {
