@@ -141,15 +141,16 @@ repeating `max-w-[1220px]` or arbitrary padding.
 - `variant`: `default` (paper fill, black border) and `ghost` (paper fill,
   transparent border at rest, black border on hover/press). Neither has a
   persistent accent fill; color appears only during hover and press.
-- Mouse enters: the pink layer expands from the left and stays.
-- Mouse leaves without pressing: the pink layer retracts toward the right.
-- Pressed: the pink layer retracts toward the right and the blue layer expands
+- Mouse enters: the pink fill expands from the left and stays.
+- Mouse leaves without pressing: the pink fill retracts toward the right.
+- Pressed: the pink fill retracts toward the right and the blue fill expands
   from the left.
-- Release while hovering: the blue layer retracts toward the right; after a
-  short delay the pink layer expands from the left again.
-- Leave while still pressed: the blue layer retracts toward the right; after a
-  short delay the pink layer expands from the left. Re-entering while still
-  pressed expands the blue layer again.
+- Release while hovering: the blue fill retracts toward the right; after a
+  short delay the pink fill expands from the left again.
+- Leave while still pressed: the blue fill retracts toward the right; after a
+  short delay the pink fill expands from the left. Re-entering while still
+  pressed expands the blue fill again.
+- Labels stay ink-colored; only the background fill changes.
 - All progress retractions move toward the right.
 - `size`: `sm` (28px height), `md` (36px height), with `12px` / `14px`
   horizontal label padding. Vertical space comes from the fixed height and flex
@@ -173,7 +174,8 @@ arbitrary colors. The default is an ink chip with `--color-on-ink` text.
 
 `PostCard` is presentational. It accepts `to`, `title`, `date`, and optional
 `description`; it does not know about Nuxt Content. Format dates before passing them
-in.
+in. It shares the `BaseButton` progress interaction: pink on hover, blue on press,
+with the same rightward retraction.
 
 ### TagList and TagPage
 

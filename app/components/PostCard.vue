@@ -5,24 +5,52 @@ defineProps<{
   date: string
   description?: string
 }>()
+
+const {
+  progressClasses,
+  handlePointerEnter,
+  handlePointerLeave,
+  handlePointerDown,
+  handlePointerUp,
+  handlePointerCancel,
+  handleAnimationEnd,
+} = useProgress()
 </script>
 
 <template>
   <NuxtLink
     :to="to"
-    class="surface group block cursor-pointer p-5 no-underline text-ink transition-all duration-[var(--duration-base)] hover:border-l-[10px] active:bg-ink active:text-on-ink"
+    class="surface group relative block cursor-pointer overflow-hidden p-5 no-underline text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+    :class="progressClasses"
+    @pointerenter="handlePointerEnter"
+    @pointerdown="handlePointerDown"
+    @pointerup="handlePointerUp"
+    @pointerleave="handlePointerLeave"
+    @pointercancel="handlePointerCancel"
+    @animationend="handleAnimationEnd"
   >
-    <div class="text-xl font-bold">
-      {{ title }}
-    </div>
-    <div class="mt-2.5 text-sm text-muted group-active:text-on-ink">
-      {{ date }}
-    </div>
-    <div
-      v-if="description"
-      class="mt-5 text-sm leading-[var(--leading-base)]"
-    >
-      {{ description }}
+    <span
+      aria-hidden="true"
+      class="progress-fill progress-fill-pink"
+    />
+    <span
+      aria-hidden="true"
+      class="progress-fill progress-fill-blue"
+    />
+
+    <div class="relative z-1">
+      <div class="text-xl font-bold">
+        {{ title }}
+      </div>
+      <div class="mt-2.5 text-sm text-muted">
+        {{ date }}
+      </div>
+      <div
+        v-if="description"
+        class="mt-5 text-sm leading-[var(--leading-base)]"
+      >
+        {{ description }}
+      </div>
     </div>
   </NuxtLink>
 </template>
