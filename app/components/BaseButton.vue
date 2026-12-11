@@ -51,7 +51,7 @@ const faceClasses = computed(() => [
 ])
 
 const labelClasses = computed(() => [
-  'relative z-1 inline-flex h-full items-center justify-center gap-2 whitespace-nowrap transform transition-transform duration-[var(--duration-base)] group-active:scale-90',
+  'relative z-1 inline-flex h-full items-center justify-center gap-2 whitespace-nowrap transform transition-transform duration-[var(--duration-base)] group-active:scale-85',
   labelSizeClasses[props.size],
 ])
 </script>
