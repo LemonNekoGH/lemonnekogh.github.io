@@ -109,15 +109,15 @@ Layout tokens:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--layout-page` | 1220px | Main page width |
-| `--layout-content` | 900px | Timeline and reading-focused pages |
+| `--layout-page` | 768px | Main page and header width |
+| `--layout-content` | 768px | Timeline and reading-focused pages |
 | `--layout-gutter` | 1.25rem | Mobile page gutter |
 | `--layout-gutter-md` | 2rem | Desktop page gutter |
 | `--layout-header` | 60px | Header minimum height |
 | `--layout-stack` | 1.25rem | Vertical rhythm between cards |
 
 Use the `page`, `page-content`, `page-stack`, and `page-gutter` shortcuts instead of
-repeating `max-w-[1220px]` or arbitrary padding.
+repeating `max-w-[768px]` or arbitrary padding.
 
 ## Borders, motion, and focus
 

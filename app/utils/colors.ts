@@ -11,5 +11,5 @@ export function colorForTag(seed: string): string {
     hash = Math.imul(hash, 16777619)
   }
   const hue = Math.abs(hash) % 360
-  return chromaticColorFrom(hue, { shade: 600 }).toHex()
+  return chromaticColorFrom(hue, { shade: 500 }).toHex()
 }
