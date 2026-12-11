@@ -4,7 +4,7 @@
 
 ```bash
 pnpm install
-pnpm dev      # 启动开发服务器，localhost:3000
+pnpm dev      # 启动开发服务器，http://127.0.0.1:5773
 pnpm build    # 生成静态站点到 .output/public
 pnpm preview  # 本地预览构建结果
 ```

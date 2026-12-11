@@ -47,6 +47,10 @@ export default defineNuxtConfig({
       },
     },
   },
+  devServer: {
+    host: '127.0.0.1',
+    port: 5773,
+  },
   compatibilityDate: '2026-11-30',
   nitro: {
     prerender: {
