@@ -1,5 +1,5 @@
 <template>
-  <div class="archive-page">
+  <div class="max-w-[900px] mx-auto">
     <div class="timeline">
       <section
         v-for="(monthPosts, month) of postsByMonth"
@@ -43,28 +43,23 @@ useSeoMeta({
 })
 </script>
 
-<style scoped lang="less">
-.archive-page {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
+<style scoped>
 .timeline {
   position: relative;
   padding-left: 28px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
 
-  &::before {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: #000000;
-  }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--color-ink);
 }
 
 .timeline-item {
@@ -78,12 +73,12 @@ useSeoMeta({
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: #ff8a65;
-  border: 2px solid #000000;
+  background: var(--color-accent);
+  border: var(--border);
 }
 
 .timeline-card {
-  border: 2px solid #000000;
+  border: var(--border);
 }
 
 .timeline-month {
@@ -100,11 +95,11 @@ useSeoMeta({
 }
 
 .timeline-row {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
+  border-bottom: 1px solid rgb(0 0 0 / 14%);
+}
 
-  &:last-child {
-    border-bottom: none;
-  }
+.timeline-row:last-child {
+  border-bottom: none;
 }
 
 .timeline-link {
@@ -112,11 +107,13 @@ useSeoMeta({
   padding: 12px 20px;
   text-decoration: none;
   color: inherit;
-  transition: background-color 200ms ease, color 200ms ease;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
 
-  &:hover {
-    background: #000000;
-    color: #ffffff;
-  }
+.timeline-link:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 </style>

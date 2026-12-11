@@ -1,31 +1,31 @@
 <template>
-  <div class="site-shell">
-    <header class="header">
-      <div class="header-container">
+  <div class="min-h-screen flex flex-col">
+    <header class="flex justify-center border-b-2 border-solid border-ink px-5">
+      <div class="w-full max-w-[1220px] min-h-[60px] flex items-center flex-wrap gap-2.5 py-2">
         <NuxtLink
           to="/"
-          class="header-title"
+          class="text-xl font-bold no-underline text-ink"
         >
           柠喵的布洛阁
         </NuxtLink>
-        <div class="spacer" />
+        <div class="flex-1" />
         <nav
-          class="header-links"
+          class="flex flex-row flex-wrap gap-2.5"
           aria-label="主导航"
         >
           <NuxtLink
             v-for="tab of tabs"
             :key="tab.name"
             :to="tab.to"
-            class="header-link"
-            :class="{ 'header-link-active': isActive(tab.to) }"
+            class="nav-link"
+            :class="isActive(tab.to) ? 'border-ink' : 'border-transparent'"
           >
             {{ tab.name }}
           </NuxtLink>
         </nav>
       </div>
     </header>
-    <main class="main">
+    <main class="flex-1 p-5">
       <slot />
     </main>
   </div>
@@ -54,71 +54,3 @@ function isActive(to: string): boolean {
   return route.path.startsWith(to)
 }
 </script>
-
-<style lang="less" scoped>
-.site-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-.header {
-  display: flex;
-  justify-content: center;
-  border-bottom: 2px solid #000000;
-  padding: 0 20px;
-
-  &-container {
-    width: 100%;
-    max-width: 1220px;
-    min-height: 60px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 0;
-  }
-
-  &-title {
-    font-size: 20px;
-    font-weight: bold;
-    text-decoration: none;
-    color: #000000;
-  }
-
-  &-links {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  &-link {
-    font-weight: bold;
-    text-decoration: none;
-    color: #000000;
-    transition: all 250ms;
-    border: 2px solid #ffffff;
-    padding: 5px 10px;
-
-    &:hover,
-    &-active {
-      border-color: #000000;
-    }
-
-    &:active {
-      background: #000000;
-      color: #ffffff;
-    }
-  }
-}
-
-.spacer {
-  flex: 1;
-}
-
-.main {
-  flex: 1;
-  padding: 20px;
-}
-</style>

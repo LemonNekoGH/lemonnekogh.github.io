@@ -1,6 +1,6 @@
 <template>
-  <div class="friends-container">
-    <div class="grid">
+  <div class="max-w-[1220px] mx-auto">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <a
         v-for="data of cards"
         :key="data.url"
@@ -44,32 +44,24 @@ useSeoMeta({
 })
 </script>
 
-<style lang="less" scoped>
-.friends-container {
-  max-width: 1220px;
-  margin: 0 auto;
-}
-
-.grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
+<style scoped>
 .friend-card {
   display: flex;
   flex-direction: column;
-  border: 2px solid #000000;
+  border: var(--border);
   text-decoration: none;
   color: inherit;
   overflow: hidden;
-  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease;
+}
 
-  &:hover {
-    transform: translateY(-2px);
-    background: #000000;
-    color: #ffffff;
-  }
+.friend-card:hover {
+  transform: translateY(-2px);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 .friend-avatar-wrap {
@@ -77,7 +69,7 @@ useSeoMeta({
   width: 100%;
   background: #f5f5f5;
   overflow: hidden;
-  border-bottom: 2px solid #000000;
+  border-bottom: var(--border);
 }
 
 .friend-avatar {
@@ -91,11 +83,5 @@ useSeoMeta({
   padding: 14px 16px;
   font-size: 18px;
   font-weight: bold;
-}
-
-@media screen and (max-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 </style>

@@ -29,45 +29,48 @@ const props = defineProps<{
 const createTime = computed(() => formatDateTime(props.data.createTime))
 </script>
 
-<style scoped lang="less">
+<style scoped>
 .post-card {
   display: block;
   text-decoration: none;
   color: inherit;
-  transition: all 250ms;
-  border: 2px solid #000000;
+  transition:
+    border-left-width var(--transition-base),
+    background-color var(--transition-base),
+    color var(--transition-base);
+  border: var(--border);
   box-sizing: border-box;
   padding: 20px;
   cursor: pointer;
+}
 
-  &-title {
-    font-size: 20px;
-    font-weight: bold;
-  }
+.post-card:hover {
+  border-left-width: 10px;
+}
 
-  &-description {
-    margin-top: 20px;
-    font-size: 14px;
-    line-height: 1.7;
-  }
+.post-card:active {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
 
-  &-info {
-    margin-top: 10px;
-    font-size: 14px;
-    color: #555555;
-  }
+.post-card-title {
+  font-size: 20px;
+  font-weight: bold;
+}
 
-  &:hover {
-    border-left-width: 10px;
-  }
+.post-card-info {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
 
-  &:active {
-    background: #000000;
-    color: #ffffff;
+.post-card-description {
+  margin-top: 20px;
+  font-size: 14px;
+  line-height: 1.7;
+}
 
-    .post-card-info {
-      color: #dddddd;
-    }
-  }
+.post-card:active .post-card-info {
+  color: rgb(255 255 255 / 87%);
 }
 </style>

@@ -226,15 +226,15 @@ function onAnimationEnd(event: AnimationEvent) {
 }
 
 #loading-page-1 {
-  background-color: #fc7299;
+  background-color: var(--color-preloader-pink);
 }
 
 #loading-page-2 {
-  background-color: #5bcefa;
+  background-color: var(--color-preloader-blue);
 }
 
 #loading-page-content {
-  color: #ffffff;
+  color: var(--color-paper);
   font-size: 25px;
   line-height: 50px;
   text-align: center;
@@ -246,7 +246,7 @@ function onAnimationEnd(event: AnimationEvent) {
 #loading-page-progress {
   box-sizing: content-box !important;
   height: 20px;
-  border: 2px solid #ffffff;
+  border: 2px solid var(--color-paper);
   background-color: rgba(255, 255, 255, 0.5);
 }
 
@@ -255,7 +255,7 @@ function onAnimationEnd(event: AnimationEvent) {
   top: -2px;
   height: 24px;
   width: 66.6%;
-  background-color: #ffffff;
+  background-color: var(--color-paper);
 }
 
 @media screen and (min-width: 1904px) {

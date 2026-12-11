@@ -2,6 +2,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/content',
     '@nuxt/eslint',
+    '@unocss/nuxt',
   ],
   devtools: { enabled: true },
   app: {
@@ -26,7 +27,8 @@ export default defineNuxtConfig({
     },
   },
   css: [
-    '~/assets/css/main.less',
+    'uno.css',
+    '~/assets/css/main.css',
   ],
   content: {
     experimental: {
@@ -52,5 +54,8 @@ export default defineNuxtConfig({
     config: {
       stylistic: true,
     },
+  },
+  unocss: {
+    autoImport: false,
   },
 })

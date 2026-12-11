@@ -1,19 +1,20 @@
 <template>
-  <div class="taxonomy-page">
-    <section class="taxonomy-card">
-      <div class="taxonomy-title">
+  <div class="max-w-[1220px] mx-auto flex flex-col gap-5">
+    <section class="surface">
+      <div class="px-5 py-4 text-xl font-bold">
         {{ showType === 'tags' ? '标签' : '分类' }}
       </div>
       <div class="neko-divider" />
-      <div class="taxonomy-body">
-        <div class="tags">
+      <div class="p-5">
+        <div class="flex flex-wrap gap-2.5">
           <NuxtLink
             v-for="item of items"
             :key="item"
             :to="`/${showType}?active=${encodeURIComponent(item)}`"
             class="taxonomy-chip"
             :class="{ 'is-active': activeItem === item }"
-            :style="{ backgroundColor: showType === 'tags' ? tagColorMap[item] : '#ff8a65' }"
+            :style="{ backgroundColor: showType === 'tags' ? tagColorMap[item] : 'var(--color-accent)' }"
+            :aria-current="activeItem === item ? 'page' : undefined"
           >
             <span
               v-if="activeItem === item"
@@ -28,7 +29,7 @@
 
     <div
       v-if="filteredPosts.length > 0"
-      class="filtered-posts"
+      class="flex flex-col gap-5"
     >
       <PostCardEl
         v-for="post of filteredPosts"
@@ -65,58 +66,32 @@ const filteredPosts = computed(() => {
 })
 </script>
 
-<style scoped lang="less">
-.taxonomy-page {
-  max-width: 1220px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.taxonomy-card {
-  border: 2px solid #000000;
-}
-
-.taxonomy-title {
-  padding: 16px 20px;
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.taxonomy-body {
-  padding: 20px;
-}
-
+<style scoped>
 .taxonomy-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  color: #ffffff;
+  color: var(--color-paper);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
   border: 2px solid transparent;
-  transition: transform 150ms ease, border-color 150ms ease;
+  transition:
+    transform var(--transition-fast) ease,
+    border-color var(--transition-fast) ease;
+}
 
-  &:hover {
-    transform: translateY(-1px);
-    border-color: #000000;
-  }
+.taxonomy-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--color-ink);
+}
 
-  &.is-active {
-    border-color: #000000;
-  }
+.taxonomy-chip.is-active {
+  border-color: var(--color-ink);
 }
 
 .chip-check {
   font-weight: 700;
-}
-
-.filtered-posts {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 </style>

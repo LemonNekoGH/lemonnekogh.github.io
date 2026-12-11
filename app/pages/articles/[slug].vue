@@ -1,8 +1,8 @@
 <template>
-  <div class="article-page">
+  <div class="flex justify-center">
     <div
       v-if="page"
-      class="article-container"
+      class="w-full max-w-[1220px]"
     >
       <div
         v-if="page.wip"
@@ -98,101 +98,87 @@ function goBack() {
 }
 </script>
 
-<style lang="less" scoped>
+<style scoped>
 .post-times {
   display: flex;
   flex-direction: row;
   font-size: 14px;
-  color: #555555;
+  color: var(--color-muted);
   margin-top: 6px;
+}
+
+.wip-alert {
+  border: var(--border-width) solid var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.article-card {
+  margin-top: 12px;
+  border: var(--border);
+}
+
+.article-card-header {
+  display: flex;
+  align-items: stretch;
+}
+
+.article-card-header-titles {
+  padding: 20px;
+  min-width: 0;
+  flex: 1;
+}
+
+.article-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.4;
+}
+
+.article-content {
+  padding: 20px;
+}
+
+.article-back-btn {
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base),
+    transform var(--transition-base);
+  min-height: 90px;
+  width: 90px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-ink);
+}
+
+.article-back-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.article-back-btn:active {
+  transform: scale(0.9);
 }
 
 @media screen and (max-width: 600px) {
   .post-times {
     flex-direction: column;
   }
-}
 
-.wip-alert {
-  border: 2px solid #d97706;
-  background: #fffbeb;
-  color: #b45309;
-  padding: 12px 16px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.article {
-  &-page {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
+  .article-back-btn {
+    width: 64px;
+    min-height: 72px;
   }
 
-  &-container {
-    width: 100%;
-    max-width: 1220px;
-  }
-
-  &-card {
-    margin-top: 12px;
-    border: 2px solid #000000;
-
-    &-header {
-      display: flex;
-      align-items: stretch;
-
-      &-titles {
-        padding: 20px;
-        min-width: 0;
-        flex: 1;
-      }
-    }
-  }
-
-  &-title {
-    margin: 0;
-    font-size: 20px;
-    font-weight: bold;
-    line-height: 1.4;
-  }
-
-  &-content {
-    padding: 20px;
-  }
-
-  &-back-btn {
-    transition: all 250ms;
-    min-height: 90px;
-    width: 90px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #000000;
-
-    &:hover {
-      background: #000000;
-      color: #ffffff;
-    }
-
-    &:active {
-      transform: scale(0.9);
-    }
-  }
-}
-
-@media screen and (max-width: 600px) {
-  .article {
-    &-back-btn {
-      width: 64px;
-      min-height: 72px;
-    }
-
-    &-card-header-titles,
-    &-content {
-      padding: 16px;
-    }
+  .article-card-header-titles,
+  .article-content {
+    padding: 16px;
   }
 }
 </style>

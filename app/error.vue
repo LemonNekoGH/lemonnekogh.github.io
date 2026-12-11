@@ -30,48 +30,48 @@ function handleBack() {
 }
 </script>
 
-<style scoped lang="less">
-@import '~/assets/css/main.less';
+<style scoped>
+.card-404-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
 
 .card-404 {
   align-items: center;
   justify-content: center;
   display: flex;
   flex-direction: column;
-  color: @accent1;
+  color: var(--color-accent-light);
   font-weight: 500;
   padding: 40px 20px;
+}
 
-  &-code {
-    font-size: 96px;
-    line-height: 1.1;
-  }
+.card-404-code {
+  font-size: 96px;
+  line-height: 1.1;
+}
 
-  &-text {
-    font-size: 24px;
-    margin-top: 8px;
-    color: #333333;
-  }
+.card-404-text {
+  font-size: 24px;
+  margin-top: 8px;
+  color: #333333;
+}
 
-  &-container {
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
+.btn-back {
+  margin-top: 24px;
+  border: var(--border);
+  padding: 8px 20px;
+  font-weight: bold;
+  color: var(--color-ink);
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
 
-  .btn-back {
-    margin-top: 24px;
-    border: 2px solid #000000;
-    padding: 8px 20px;
-    font-weight: bold;
-    color: #000000;
-    transition: all 250ms;
-
-    &:hover {
-      background: #000000;
-      color: #ffffff;
-    }
-  }
+.btn-back:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 </style>

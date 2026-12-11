@@ -70,6 +70,9 @@ typings/
 .output
 .data
 
+# histoire build output
+.histoire
+
 # Nuxt generate
 dist
 
