@@ -69,6 +69,10 @@ button {
 }
 
 .post-card.is-flying .card-progress-bar {
+  top: calc(-1 * var(--border-width));
+  bottom: calc(-1 * var(--border-width));
+  border-top: var(--border-width) solid var(--color-ink);
+  border-bottom: var(--border-width) solid var(--color-ink);
   transform-origin: left center;
   transition: none;
   animation: card-progress-fly 300ms cubic-bezier(1, 0, 1, 0) forwards;
