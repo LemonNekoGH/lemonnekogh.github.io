@@ -12,7 +12,7 @@
     "story:build": "histoire build",
     "story:preview": "histoire preview",
     "postinstall": "nuxt prepare",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-title-width.mjs",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
     "new": "node new-post.js"

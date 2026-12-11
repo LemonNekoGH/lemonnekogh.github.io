@@ -6,13 +6,16 @@
       :to="item.path"
       :title="item.title"
       :date="formatDateTime(item.createTime)"
-      :description="item.description"
+      :description="articleExcerpt(item, CARD_DESCRIPTION_LENGTH)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
 import { formatDateTime } from '~/utils/date'
+import { articleExcerpt } from '~/utils/article'
+
+const CARD_DESCRIPTION_LENGTH = 96
 
 const { posts } = useBlogArticles()
 

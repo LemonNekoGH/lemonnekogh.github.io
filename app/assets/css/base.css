@@ -67,13 +67,12 @@ button {
   background-color: var(--color-preloader-pink);
 }
 
-.post-card {
-  padding-left: var(--space-5);
-  transition: padding-left var(--duration-button-progress) var(--ease-out);
+.post-card-content {
+  transition: transform var(--duration-button-progress) var(--ease-out);
 }
 
-.post-card:hover {
-  padding-left: calc(var(--space-5) + var(--space-2));
+.post-card:hover .post-card-content {
+  transform: translateX(var(--space-2));
 }
 
 .page-transition-layer {

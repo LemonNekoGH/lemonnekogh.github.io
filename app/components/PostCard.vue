@@ -26,8 +26,8 @@ function handleClick(event: MouseEvent) {
       class="card-progress-bar"
     />
 
-    <div class="relative z-1">
-      <div class="text-xl font-bold">
+    <div class="post-card-content relative z-1">
+      <div class="min-h-14 text-xl font-bold">
         {{ title }}
       </div>
       <div class="mt-2.5 text-sm text-muted">
@@ -35,10 +35,14 @@ function handleClick(event: MouseEvent) {
       </div>
       <div
         v-if="description"
-        class="mt-5 text-sm leading-[var(--leading-base)]"
+        class="mt-5 line-clamp-2 min-h-12 text-sm leading-[var(--leading-base)]"
       >
         {{ description }}
       </div>
+      <div
+        v-else
+        class="mt-5 min-h-12"
+      />
     </div>
   </NuxtLink>
 </template>

@@ -109,15 +109,15 @@ Layout tokens:
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--layout-page` | 768px | Main page and header width |
-| `--layout-content` | 768px | Timeline and reading-focused pages |
+| `--layout-page` | 1220px | Main page and header width |
+| `--layout-content` | 900px | Timeline and reading-focused pages |
 | `--layout-gutter` | 1.25rem | Mobile page gutter |
 | `--layout-gutter-md` | 2rem | Desktop page gutter |
 | `--layout-header` | 60px | Header minimum height |
 | `--layout-stack` | 1.25rem | Vertical rhythm between cards |
 
 Use the `page`, `page-content`, `page-stack`, and `page-gutter` shortcuts instead of
-repeating `max-w-[768px]` or arbitrary padding.
+repeating `max-w-[1220px]` or arbitrary padding.
 
 ## Borders, motion, and focus
 
@@ -174,12 +174,15 @@ arbitrary colors. The default is an ink chip with `--color-on-ink` text.
 
 `PostCard` is presentational. It accepts `to`, `title`, `date`, and optional
 `description`; it does not know about Nuxt Content. Format dates before passing them
-in. On hover a black bar grows slightly from the left and shifts the content right;
-pressing turns it pink and expands it across the card inside the border. Releasing
-starts the shared full-screen blue navigation
-overlay, which expands from the left and retracts toward the right when the route
-finishes loading. Other navigating controls can reuse
-`usePageTransition().begin()` for the same overlay.
+in. The homepage uses the frontmatter description, falling back to text from the
+article body, and truncates it to 96 characters so cards keep two description
+lines. On hover a black bar grows slightly from the left and the
+content shifts right without narrowing; pressing turns the bar pink and expands
+it across the card inside the border. Releasing starts the shared full-screen
+blue navigation overlay, which expands from the left and retracts toward the
+right when the route finishes loading. Card titles must fit in two lines at the iPhone 17 Pro card
+width (318px); `pnpm lint` checks this from the article frontmatter. Other
+navigating controls can reuse `usePageTransition().begin()` for the same overlay.
 
 ### TagList and TagPage
 

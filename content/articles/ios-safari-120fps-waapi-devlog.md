@@ -1,5 +1,5 @@
 ---
-title: 一直以为是自己写卡了，原来是 iOS Safari / WKWebView 默认锁了 60 FPS
+title: 原来 iOS Safari 把动画锁在了 60 FPS
 createTime: 1795969200000
 tags:
   - iOS
