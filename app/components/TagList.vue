@@ -14,22 +14,15 @@ defineProps<{
     <div class="divider" />
     <div class="p-5">
       <div class="flex flex-wrap gap-2.5">
-        <NuxtLink
+        <BaseChip
           v-for="item of items"
           :key="item"
           :to="`/tags/${encodeURIComponent(item)}`"
-          class="chip"
-          :class="active === item ? 'border-ink' : 'border-transparent'"
-          :style="{ backgroundColor: colorMap[item] }"
-          :aria-current="active === item ? 'page' : undefined"
+          :active="active === item"
+          :color="colorMap[item]"
         >
-          <span
-            v-if="active === item"
-            class="font-bold"
-            aria-hidden="true"
-          >✓</span>
-          <span>{{ item }}</span>
-        </NuxtLink>
+          {{ item }}
+        </BaseChip>
       </div>
     </div>
   </section>

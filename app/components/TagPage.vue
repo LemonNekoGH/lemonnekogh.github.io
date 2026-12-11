@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatDateTime } from '~/utils/date'
+
 const route = useRoute()
 const { posts, tags, tagColorMap } = useBlogArticles()
 
@@ -14,7 +16,7 @@ const filteredPosts = computed(() => {
 </script>
 
 <template>
-  <div class="max-w-[1220px] mx-auto flex flex-col gap-5">
+  <div class="page page-stack">
     <TagList
       :items="tags"
       :active="activeTag"
@@ -25,10 +27,13 @@ const filteredPosts = computed(() => {
       v-if="filteredPosts.length > 0"
       class="flex flex-col gap-5"
     >
-      <PostCardEl
+      <PostCard
         v-for="post of filteredPosts"
         :key="post.path"
-        :data="post"
+        :to="post.path"
+        :title="post.title"
+        :date="formatDateTime(post.createTime)"
+        :description="post.description"
       />
     </div>
   </div>

@@ -1,8 +1,8 @@
 import { chromaticColorFrom } from '@proj-airi/chromatic'
 
 /**
- * Deterministic, accessible color derived from tag text. Shade 700 keeps
- * white text at or above the WCAG AA 4.5:1 contrast ratio for every hue.
+ * Deterministic tag color derived from tag text. Shade 600 is an intentional
+ * brand choice; it does not guarantee WCAG AA white-text contrast for every hue.
  */
 export function colorForTag(seed: string): string {
   let hash = 2166136261

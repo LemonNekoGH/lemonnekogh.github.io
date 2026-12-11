@@ -13,6 +13,8 @@ pnpm preview  # 本地预览构建结果
 
 组件工作台使用 [Histoire](https://histoire.dev/)，故事位于 `app/stories`。
 
+设计规范与 token 说明见 [docs/design-system.md](docs/design-system.md)。
+
 ```bash
 pnpm story:dev      # 启动组件工作台，localhost:6006
 pnpm story:build    # 构建静态故事站到 .histoire/dist

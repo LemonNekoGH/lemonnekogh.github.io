@@ -3,6 +3,8 @@
     v-if="visible"
     id="loading-page"
     class="fixed inset-0 z-[99999] h-full w-full overflow-hidden motion-reduce:hidden"
+    role="status"
+    aria-live="polite"
   >
     <div
       ref="blue"

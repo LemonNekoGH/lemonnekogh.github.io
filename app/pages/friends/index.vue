@@ -1,15 +1,15 @@
 <template>
-  <div class="max-w-[1220px] mx-auto">
+  <div class="page">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <a
         v-for="data of cards"
         :key="data.url"
-        class="surface flex flex-col overflow-hidden text-inherit no-underline transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-paper"
+        class="surface flex flex-col overflow-hidden text-inherit no-underline transition-[transform,background-color,color] duration-[var(--duration-fast)] hover:-translate-y-0.5 hover:bg-ink hover:text-on-ink"
         :href="data.url"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <div class="aspect-square w-full overflow-hidden border-b-2 border-solid border-ink bg-[#f5f5f5]">
+        <div class="aspect-square w-full overflow-hidden border-b-2 border-solid border-ink bg-subtle">
           <img
             :src="data.imageUrl"
             :alt="data.name"

@@ -1,0 +1,99 @@
+:root {
+  /*
+   * Primitive palette. Raw values only: do not consume these in components.
+   * Components use the semantic roles below.
+   */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-gray-50: #fafafa;
+  --color-gray-100: #f3f3f3;
+  --color-gray-500: #555555;
+  --color-gray-900: #111111;
+  --color-orange-300: #ff8a65;
+  --color-orange-700: #b45309;
+  --color-amber-50: #fffbeb;
+  --color-amber-600: #d97706;
+  --color-pink-400: #fc7299;
+  --color-blue-300: #5bcefa;
+
+  /* Semantic color roles. */
+  --color-ink: var(--color-black);
+  --color-paper: var(--color-white);
+  --color-bg: var(--color-paper);
+  --color-surface: var(--color-paper);
+  --color-subtle: var(--color-gray-100);
+  --color-blockquote-bg: var(--color-gray-50);
+  --color-text: var(--color-gray-900);
+  --color-text-muted: var(--color-gray-500);
+  --color-border: var(--color-ink);
+  --color-border-subtle: rgb(0 0 0 / 16%);
+  --color-accent: var(--color-orange-300);
+  --color-accent-text: var(--color-orange-700);
+  --color-on-accent: var(--color-ink);
+  --color-on-ink: var(--color-paper);
+  --color-focus: var(--color-orange-700);
+  --color-warning-border: var(--color-amber-600);
+  --color-warning-bg: var(--color-amber-50);
+  --color-warning-text: var(--color-orange-700);
+  --color-preloader-pink: var(--color-pink-400);
+  --color-preloader-blue: var(--color-blue-300);
+
+  /* Typography. */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --leading-xs: 1.5;
+  --text-sm: 0.875rem;
+  --leading-sm: 1.5;
+  --text-base: 1rem;
+  --leading-base: 1.7;
+  --text-lg: 1.125rem;
+  --leading-lg: 1.5;
+  --text-xl: 1.25rem;
+  --leading-xl: 1.4;
+  --text-2xl: 1.5rem;
+  --leading-2xl: 1.3;
+  --text-3xl: 2rem;
+  --leading-3xl: 1.2;
+  --text-4xl: 3rem;
+  --leading-4xl: 1.1;
+  --text-display: 6rem;
+  --leading-display: 1.1;
+  --leading-control: 1.25;
+
+  /* Spacing: one 4px step, used by layout rules and documentation. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Layout. */
+  --layout-page: 1220px;
+  --layout-content: 900px;
+  --layout-gutter: var(--space-5);
+  --layout-gutter-md: var(--space-8);
+  --layout-header: 60px;
+  --layout-stack: var(--space-5);
+
+  /* Borders and shape. */
+  --border-width: 2px;
+  --button-press-inset: 4px;
+  --border: var(--border-width) solid var(--color-border);
+  --radius-sm: 4px;
+  --radius-full: 9999px;
+
+  /* Motion. */
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --ease-standard: ease;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Focus. */
+  --focus-width: 2px;
+  --focus-offset: 2px;
+}

@@ -1,60 +1,58 @@
 <template>
-  <div class="flex justify-center">
+  <div
+    v-if="page"
+    class="page"
+  >
     <div
-      v-if="page"
-      class="w-full max-w-[1220px]"
+      v-if="page.wip"
+      class="border-2 border-solid border-warning bg-warning-bg px-4 py-3 text-sm font-semibold text-warning-text"
+      role="status"
     >
-      <div
-        v-if="page.wip"
-        class="border-2 border-solid border-warning bg-warning-bg px-4 py-3 text-sm font-semibold text-warning-text"
-        role="status"
-      >
-        本文章尚未完成，内容可能出现较大改动
-      </div>
-      <article class="surface mt-3">
-        <div class="flex items-stretch">
-          <button
-            type="button"
-            class="flex w-[90px] min-h-[90px] shrink-0 items-center justify-center text-ink transition-[background-color,color,transform] duration-[250ms] hover:bg-ink hover:text-paper active:scale-90 max-[600px]:w-16 max-[600px]:min-h-[72px]"
-            aria-label="返回"
-            @click="goBack"
+      本文章尚未完成，内容可能出现较大改动
+    </div>
+    <article class="surface mt-3">
+      <div class="flex items-stretch">
+        <button
+          type="button"
+          class="flex w-[90px] min-h-[90px] shrink-0 items-center justify-center text-ink transition-[background-color,color,transform] duration-[var(--duration-base)] hover:bg-ink hover:text-on-ink active:scale-90 max-[600px]:w-16 max-[600px]:min-h-[72px]"
+          aria-label="返回"
+          @click="goBack"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              viewBox="0 0 24 24"
-              width="28"
-              height="28"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M19 12H5" />
-              <path d="M12 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <div class="divider-right" />
-          <div class="min-w-0 flex-1 p-5 max-[600px]:p-4">
-            <h1 class="m-0 text-xl font-bold leading-[1.4]">
-              {{ page.title }}
-            </h1>
-            <div>
-              <div class="mt-1.5 flex flex-row text-sm text-muted max-[600px]:flex-col">
-                <div>发布时间：{{ createTime }}</div>
-              </div>
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="divider-right" />
+        <div class="min-w-0 flex-1 p-5 max-[600px]:p-4">
+          <h1 class="m-0 text-xl font-bold leading-[var(--leading-xl)]">
+            {{ page.title }}
+          </h1>
+          <div>
+            <div class="mt-1.5 flex flex-row text-sm text-muted max-[600px]:flex-col">
+              <div>发布时间：{{ createTime }}</div>
             </div>
           </div>
         </div>
-        <div class="divider" />
-        <div class="p-5 max-[600px]:p-4">
-          <ContentRenderer
-            :value="page"
-            class="blog-content"
-          />
-        </div>
-      </article>
-    </div>
+      </div>
+      <div class="divider" />
+      <div class="p-5 max-[600px]:p-4">
+        <ContentRenderer
+          :value="page"
+          class="blog-content"
+        />
+      </div>
+    </article>
   </div>
 </template>
 

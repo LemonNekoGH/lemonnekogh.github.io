@@ -44,7 +44,8 @@ export default defineNuxtConfig({
   },
   css: [
     'uno.css',
-    '~/assets/css/main.css',
+    '~/assets/css/tokens.css',
+    '~/assets/css/base.css',
   ],
   site: {
     url: SITE_URL,

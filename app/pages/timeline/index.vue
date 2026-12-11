@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-[900px] mx-auto">
+  <div class="page-content">
     <div class="relative flex flex-col gap-6 pl-7">
       <div
         class="absolute left-[7px] top-2 bottom-2 w-0.5 bg-ink"
@@ -23,11 +23,11 @@
             <li
               v-for="post in monthPosts"
               :key="post.path"
-              class="border-b border-solid border-black/14 last:border-b-0"
+              class="border-b border-solid border-line last:border-b-0"
             >
               <NuxtLink
                 :to="post.path"
-                class="block px-5 py-3 text-inherit no-underline transition-colors duration-200 hover:bg-ink hover:text-paper"
+                class="block px-5 py-3 text-inherit no-underline transition-colors duration-[var(--duration-fast)] hover:bg-ink hover:text-on-ink"
               >
                 {{ post.title }}
               </NuxtLink>
