@@ -17,15 +17,15 @@ const props = withDefaults(defineProps<{
 })
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'border-ink text-on-accent hover:text-on-ink',
-  secondary: 'border-ink text-ink hover:text-on-ink',
-  ghost: 'border-transparent text-ink hover:border-ink',
+  primary: 'border-ink text-on-accent hover:text-on-ink active:text-on-ink',
+  secondary: 'border-ink text-ink hover:text-on-ink active:text-on-ink',
+  ghost: 'border-transparent text-ink hover:border-ink hover:text-on-ink active:text-on-ink',
 }
 
 const variantFaceClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-accent group-hover:bg-ink',
-  secondary: 'bg-paper group-hover:bg-ink',
-  ghost: 'bg-transparent',
+  primary: 'bg-accent group-hover:bg-ink group-active:bg-ink',
+  secondary: 'bg-paper group-hover:bg-ink group-active:bg-ink',
+  ghost: 'bg-transparent group-hover:bg-ink group-active:bg-ink',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {

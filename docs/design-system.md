@@ -139,7 +139,7 @@ repeating `max-w-[1220px]` or arbitrary padding.
 `BaseButton` is the only component with its own token decisions. It exposes:
 
 - `variant`: `primary` (accent fill, black label), `secondary` (paper, black border),
-  `ghost` (no border until hover).
+  `ghost` (transparent until hover; hover fills ink and inverts the label).
 - `size`: `sm` (36px min-height), `md` (44px min-height). Vertical space comes from
   the fixed height and flex centering, not symmetric padding; labels use the
   control line-height (`1.25`).
