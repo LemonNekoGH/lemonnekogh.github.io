@@ -17,7 +17,7 @@
             v-for="tab of tabs"
             :key="tab.name"
             :to="tab.to"
-            :variant="isActive(tab.to) ? 'secondary' : 'ghost'"
+            :variant="isActive(tab.to) ? 'default' : 'ghost'"
             size="md"
             :aria-current="isActive(tab.to) ? 'page' : undefined"
           >

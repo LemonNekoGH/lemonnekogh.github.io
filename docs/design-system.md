@@ -138,8 +138,9 @@ repeating `max-w-[1220px]` or arbitrary padding.
 
 `BaseButton` is the only component with its own token decisions. It exposes:
 
-- `variant`: `primary` (accent fill, black label), `secondary` (paper, black border),
-  `ghost` (paper fill, transparent border). All three keep the border unchanged.
+- `variant`: `default` (paper fill, black border) and `ghost` (paper fill,
+  transparent border at rest, black border on hover/press). Neither has a
+  persistent accent fill; color appears only during hover and press.
 - Mouse enters: the pink layer expands from the left and stays.
 - Mouse leaves without pressing: the pink layer retracts toward the right.
 - Pressed: the pink layer retracts toward the right and the blue layer expands
@@ -159,7 +160,7 @@ repeating `max-w-[1220px]` or arbitrary padding.
 - `disabled`.
 
 Do not add `color`, `style`, or arbitrary visual props. Use `class` only for layout
-(such as `mt-6`). Top navigation uses `secondary` for the current route and `ghost`
+(such as `mt-6`). Top navigation uses `default` for the current route and `ghost`
 for the other tabs, at size `md`, with `aria-current="page"` on the active link.
 
 ### BaseChip

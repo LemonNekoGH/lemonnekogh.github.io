@@ -9,11 +9,8 @@ import BaseButton from '~/components/BaseButton.vue'
   >
     <Variant title="Variants">
       <div class="flex flex-wrap items-center gap-3 p-6">
-        <BaseButton variant="primary">
-          Primary
-        </BaseButton>
-        <BaseButton variant="secondary">
-          Secondary
+        <BaseButton variant="default">
+          Default
         </BaseButton>
         <BaseButton variant="ghost">
           Ghost

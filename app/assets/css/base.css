@@ -57,14 +57,6 @@ button {
   pointer-events: none;
 }
 
-.button-ghost {
-  overflow: visible;
-}
-
-.button-ghost .button-fill {
-  inset: calc(-1 * var(--border-width));
-}
-
 .button-fill-pink {
   background-color: var(--color-preloader-pink);
 }
@@ -75,6 +67,21 @@ button {
 
 .button-text-overlay {
   pointer-events: none;
+}
+
+.button-ghost {
+  border-color: transparent;
+  transition: border-color var(--duration-button-progress) var(--ease-out);
+}
+
+.button-ghost:hover,
+.button-ghost:active {
+  border-color: var(--color-ink);
+  transition-delay: 0s;
+}
+
+.button-ghost:not(:hover):not(:active) {
+  transition-delay: var(--duration-button-progress);
 }
 
 @keyframes button-progress-in {
@@ -104,6 +111,11 @@ button {
   animation: button-progress-in var(--duration-button-progress) var(--ease-button) both;
 }
 
+.button-ghost.button-pink-in .button-fill-pink,
+.button-ghost.button-pink-in .button-text-pink {
+  animation-delay: var(--duration-button-progress);
+}
+
 .button-pink-out .button-fill-pink,
 .button-pink-out .button-text-pink,
 .button-blue-out .button-fill-blue,
@@ -112,6 +124,17 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .button-ghost,
+  .button-ghost:not(:hover):not(:active) {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+
+  .button-ghost.button-pink-in .button-fill-pink,
+  .button-ghost.button-pink-in .button-text-pink {
+    animation-delay: 0ms;
+  }
+
   .button-pink-in .button-fill-pink,
   .button-pink-in .button-text-pink,
   .button-pink-out .button-fill-pink,

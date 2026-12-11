@@ -1,5 +1,5 @@
 <script setup lang="ts">
-type ButtonVariant = 'primary' | 'secondary' | 'ghost'
+type ButtonVariant = 'default' | 'ghost'
 type ButtonSize = 'sm' | 'md'
 type Phase = 'idle' | 'pinkEntering' | 'pinkShown' | 'pinkLeaving' | 'pressed' | 'blueLeaving' | 'waiting'
 
@@ -22,14 +22,13 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
 }>(), {
   type: 'button',
-  variant: 'secondary',
+  variant: 'default',
   size: 'md',
   disabled: false,
 })
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'border-ink bg-accent text-ink',
-  secondary: 'border-ink bg-paper text-ink',
+  default: 'border-ink bg-paper text-ink',
   ghost: 'button-ghost border-transparent bg-paper text-ink',
 }
 
