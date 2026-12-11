@@ -43,6 +43,6 @@
 const { postsByMonth } = useBlogArticles()
 
 useSeoMeta({
-  title: '归档',
+  title: '时间线',
 })
 </script>

@@ -15,6 +15,8 @@
             :alt="data.name"
             class="block h-full w-full object-cover"
             loading="lazy"
+            data-avatar
+            @error="onAvatarError"
           >
         </div>
         <div class="px-4 py-3.5 text-lg font-bold">{{ data.name }}</div>
@@ -35,11 +37,30 @@ const cards: CardData[] = [
   { name: 'Arcucy', imageUrl: 'https://avatars.githubusercontent.com/u/73817556?s=200&v=4', url: 'https://github.com/Arcucy' },
   { name: 'ArcLight', imageUrl: '/images/arclight.png', url: 'https://arclight.arcucy.io' },
   { name: 'AyakaNeko', imageUrl: 'https://neko.ayaka.moe/img/avatar.jpg', url: 'https://neko.ayaka.moe/' },
-  { name: '朵琳', imageUrl: 'http://blog.high-spirits.me/images/avatar.jpg', url: 'http://blog.high-spirits.me/' },
+  { name: '朵琳', imageUrl: 'https://blog.high-spirits.me/images/avatar.jpg', url: 'https://blog.high-spirits.me/' },
   { name: 'Remi IO 🦇', imageUrl: 'https://raw.githubusercontent.com/u-u-z/u-u-z/main/img/Remi_IO.JPG', url: 'https://linux.dog' },
 ]
 
 useSeoMeta({
   title: '友链',
+})
+
+function applyAvatarFallback(image: HTMLImageElement) {
+  const fallback = '/images/avatar-placeholder.svg'
+  if (!image.src.endsWith(fallback)) {
+    image.src = fallback
+  }
+}
+
+function onAvatarError(event: Event) {
+  applyAvatarFallback(event.target as HTMLImageElement)
+}
+
+onMounted(() => {
+  document.querySelectorAll<HTMLImageElement>('img[data-avatar]').forEach((image) => {
+    if (image.complete && image.naturalWidth === 0) {
+      applyAvatarFallback(image)
+    }
+  })
 })
 </script>

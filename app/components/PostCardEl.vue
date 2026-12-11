@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 import type { BlogArticle } from '~/composables/useBlogArticles'
-import { formatDateTime } from '~/utils/colors'
+import { formatDateTime } from '~/utils/date'
 
 const props = defineProps<{
   data: BlogArticle

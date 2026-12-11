@@ -41,8 +41,7 @@ const route = useRoute()
 
 const tabs: Tab[] = [
   { name: '首页', to: '/' },
-  { name: '归档', to: '/archive' },
-  { name: '分类', to: '/categories' },
+  { name: '时间线', to: '/timeline' },
   { name: '标签', to: '/tags' },
   { name: '友链', to: '/friends' },
 ]

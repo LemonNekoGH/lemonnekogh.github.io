@@ -1,6 +1,5 @@
 ---
 title: 每周小结 零
-category: 总结
 tags:
   - Vue
   - Nuxt

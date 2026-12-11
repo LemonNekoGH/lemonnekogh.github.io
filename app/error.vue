@@ -1,6 +1,6 @@
 <template>
   <div class="min-h-screen flex items-center justify-center">
-    <div class="flex flex-col items-center justify-center px-5 py-10 font-medium text-accent-light">
+    <div class="flex flex-col items-center justify-center px-5 py-10 font-medium text-accent-dark">
       <div class="text-[96px] leading-[1.1]">
         {{ error?.statusCode || 404 }}
       </div>

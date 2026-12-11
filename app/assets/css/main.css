@@ -4,7 +4,7 @@
   --color-muted: #555555;
   --color-surface: #f3f3f3;
   --color-accent: #ff8a65;
-  --color-accent-dark: #ef832d;
+  --color-accent-dark: #b45309;
   --color-accent-light: #f5caa7;
   --color-preloader-pink: #fc7299;
   --color-preloader-blue: #5bcefa;
@@ -68,6 +68,10 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-accent-dark);
   outline-offset: 2px;
+}
+
+.preloader-skip #loading-page {
+  display: none !important;
 }
 
 .blog-content {

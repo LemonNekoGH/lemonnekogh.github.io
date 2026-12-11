@@ -3,7 +3,6 @@
 title: 「动态类型之痛」那些可以被认为是 False 的值
 tags: 
   - JavaScript
-category: 记录
 createTime: 1623998442429
 ---
 

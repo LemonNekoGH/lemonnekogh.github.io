@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { formatDateTime } from '~/utils/colors'
+import { formatDateTime } from '~/utils/date'
 
 const route = useRoute()
 const router = useRouter()
@@ -86,6 +86,8 @@ const createTime = computed(() => (page.value ? formatDateTime(page.value.create
 useSeoMeta({
   title: () => page.value?.title ?? '文章',
   description: () => page.value?.description ?? '柠喵的博客，用于记录各种各样的东西',
+  ogType: 'article',
+  articlePublishedTime: () => page.value ? new Date(page.value.createTime).toISOString() : undefined,
 })
 
 function goBack() {

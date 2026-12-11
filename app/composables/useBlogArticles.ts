@@ -1,5 +1,6 @@
 import type { ArticlesCollectionItem } from '@nuxt/content'
-import { colorForTag, formatYearMonth } from '~/utils/colors'
+import { colorForTag } from '~/utils/colors'
+import { formatYearMonth } from '~/utils/date'
 
 export type BlogArticle = ArticlesCollectionItem
 
@@ -17,16 +18,6 @@ export function useBlogArticles() {
         for (const tag of post.tags) {
           set.add(tag)
         }
-      }
-    }
-    return [...set]
-  })
-
-  const categories = computed<string[]>(() => {
-    const set = new Set<string>()
-    for (const post of posts.value) {
-      if (post.category) {
-        set.add(post.category)
       }
     }
     return [...set]
@@ -55,7 +46,6 @@ export function useBlogArticles() {
   return {
     posts,
     tags,
-    categories,
     tagColorMap,
     postsByMonth,
   }

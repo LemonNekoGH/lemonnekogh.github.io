@@ -1,6 +1,5 @@
 ---
 title: UEFI应用开发：设置UDK开发环境（MacOS）
-category: 记录
 tags:
   - UEFI
   - 操作系统引导

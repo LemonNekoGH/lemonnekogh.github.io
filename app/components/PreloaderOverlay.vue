@@ -51,6 +51,7 @@
 
 <script setup lang="ts">
 import { createTimeline, cubicBezier } from 'animejs'
+import { PRELOADER_COOLDOWN_MS, PRELOADER_FORCE_QUERY, PRELOADER_STORAGE_KEY } from '~/utils/preloader'
 
 const visible = ref(true)
 const label = ref('Preloading')
@@ -68,6 +69,22 @@ onMounted(async () => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     visible.value = false
     return
+  }
+
+  const forcePreloader = new URLSearchParams(window.location.search).has(PRELOADER_FORCE_QUERY)
+
+  if (!forcePreloader) {
+    try {
+      const lastShown = Number(localStorage.getItem(PRELOADER_STORAGE_KEY)) || 0
+      if (Date.now() - lastShown < PRELOADER_COOLDOWN_MS) {
+        visible.value = false
+        return
+      }
+      localStorage.setItem(PRELOADER_STORAGE_KEY, String(Date.now()))
+    }
+    catch {
+      // Storage can be unavailable in privacy modes; play normally then.
+    }
   }
 
   const blueEl = blue.value

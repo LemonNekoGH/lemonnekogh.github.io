@@ -3,7 +3,6 @@ title: 庆祝我的第一个React应用运行成功
 tags:
  - React
  - 代码 
-category: 记录 
 createTime: 1614953941272
 abbrlink: 39c9f020
 ---

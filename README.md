@@ -18,3 +18,11 @@ pnpm story:dev      # 启动组件工作台，localhost:6006
 pnpm story:build    # 构建静态故事站到 .histoire/dist
 pnpm story:preview  # 预览构建后的故事站
 ```
+
+## 调试
+
+强制每次刷新都播放 Preloader 动画：
+
+```text
+http://127.0.0.1:5773/?always_show_preloader_animation=1
+```
