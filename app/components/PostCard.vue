@@ -6,36 +6,24 @@ defineProps<{
   description?: string
 }>()
 
-const {
-  progressClasses,
-  handlePointerEnter,
-  handlePointerLeave,
-  handlePointerDown,
-  handlePointerUp,
-  handlePointerCancel,
-  handleAnimationEnd,
-} = useProgress()
+const { begin } = usePageTransition()
+
+function handleClick(event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+  begin()
+}
 </script>
 
 <template>
   <NuxtLink
     :to="to"
-    class="surface group relative block cursor-pointer overflow-hidden p-5 no-underline text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
-    :class="progressClasses"
-    @pointerenter="handlePointerEnter"
-    @pointerdown="handlePointerDown"
-    @pointerup="handlePointerUp"
-    @pointerleave="handlePointerLeave"
-    @pointercancel="handlePointerCancel"
-    @animationend="handleAnimationEnd"
+    class="surface post-card group relative block cursor-pointer p-5 no-underline text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
+    @click="handleClick"
   >
     <span
       aria-hidden="true"
-      class="progress-fill progress-fill-pink"
-    />
-    <span
-      aria-hidden="true"
-      class="progress-fill progress-fill-blue"
+      class="card-progress-bar"
     />
 
     <div class="relative z-1">

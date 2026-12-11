@@ -46,14 +46,45 @@ button {
   user-select: none;
 }
 
-.progress-fill {
-  clip-path: inset(0 100% 0 0);
+.card-progress-bar {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 0;
+  pointer-events: none;
+  background-color: var(--color-ink);
+  transition:
+    width var(--duration-button-progress) var(--ease-out),
+    background-color var(--duration-button-progress) var(--ease-out);
+}
+
+.group:hover .card-progress-bar {
+  width: var(--space-2);
+}
+
+.group:active .card-progress-bar {
+  width: 100%;
+  background-color: var(--color-preloader-pink);
+}
+
+.post-card {
+  padding-left: var(--space-5);
+  transition: padding-left var(--duration-button-progress) var(--ease-out);
+}
+
+.post-card:hover {
+  padding-left: calc(var(--space-5) + var(--space-2));
+}
+
+.page-transition-layer {
+  transition: transform var(--duration-page-overlay) var(--ease-out);
 }
 
 .progress-fill {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  clip-path: inset(0 100% 0 0);
 }
 
 .progress-fill-pink {

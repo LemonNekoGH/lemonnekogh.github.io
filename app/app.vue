@@ -1,6 +1,7 @@
 <template>
   <div>
     <PreloaderOverlay />
+    <PageTransitionOverlay />
     <NuxtLoadingIndicator
       color="#000000"
       :height="2"

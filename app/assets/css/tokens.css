@@ -92,6 +92,7 @@
   --duration-fast: 150ms;
   --duration-base: 250ms;
   --duration-button-progress: 250ms;
+  --duration-page-overlay: 500ms;
   --ease-standard: ease;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 

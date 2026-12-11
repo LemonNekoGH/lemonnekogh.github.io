@@ -174,8 +174,12 @@ arbitrary colors. The default is an ink chip with `--color-on-ink` text.
 
 `PostCard` is presentational. It accepts `to`, `title`, `date`, and optional
 `description`; it does not know about Nuxt Content. Format dates before passing them
-in. It shares the `BaseButton` progress interaction: pink on hover, blue on press,
-with the same rightward retraction.
+in. On hover a black bar grows slightly from the left and shifts the content right;
+pressing turns it pink and expands it across the card inside the border. Releasing
+starts the shared full-screen blue navigation
+overlay, which expands from the left and retracts toward the right when the route
+finishes loading. Other navigating controls can reuse
+`usePageTransition().begin()` for the same overlay.
 
 ### TagList and TagPage
 
