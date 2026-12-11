@@ -29,17 +29,17 @@ const variantFaceClasses: Record<ButtonVariant, string> = {
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-9 text-control-sm',
-  md: 'h-11 text-control-md',
+  sm: 'h-7 text-control-sm',
+  md: 'h-9 text-control-md',
 }
 
 const labelSizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3.5',
-  md: 'px-5',
+  sm: 'px-3',
+  md: 'px-3.5',
 }
 
 const classes = computed(() => [
-  'relative inline-flex items-center justify-center border-2 border-solid p-0 font-bold no-underline group transition-colors duration-[var(--duration-base)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text disabled:cursor-not-allowed disabled:opacity-50',
+  'button-noselect relative inline-flex items-center justify-center border-2 border-solid p-0 font-bold no-underline group transition-colors duration-[var(--duration-base)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text disabled:cursor-not-allowed disabled:opacity-50',
   variantClasses[props.variant],
   sizeClasses[props.size],
   props.disabled ? 'pointer-events-none opacity-50' : '',

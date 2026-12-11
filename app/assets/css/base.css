@@ -41,6 +41,11 @@ button {
   cursor: pointer;
 }
 
+.button-noselect {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);

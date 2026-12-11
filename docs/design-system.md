@@ -148,6 +148,8 @@ repeating `max-w-[1220px]` or arbitrary padding.
   uniform instead of scaling differently by width and height. The border and
   outer button box stay fixed.
 - `to` (NuxtLink), `href` (anchor), or a native `<button>`.
+- Button labels are not selectable (`user-select: none`) so pressing or
+  double-clicking does not create a text selection.
 - `disabled`.
 
 Do not add `color`, `style`, or arbitrary visual props. Use `class` only for layout
