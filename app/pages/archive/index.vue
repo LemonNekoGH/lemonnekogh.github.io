@@ -1,29 +1,33 @@
 <template>
-  <div class="archive-page">
-    <div class="timeline">
+  <div class="max-w-[900px] mx-auto">
+    <div class="relative flex flex-col gap-6 pl-7">
+      <div
+        class="absolute left-[7px] top-2 bottom-2 w-0.5 bg-ink"
+        aria-hidden="true"
+      />
       <section
         v-for="(monthPosts, month) of postsByMonth"
         :key="month"
-        class="timeline-item"
+        class="relative"
       >
         <div
-          class="timeline-dot"
+          class="absolute -left-7 top-5 h-4 w-4 rounded-full border-2 border-solid border-ink bg-accent"
           aria-hidden="true"
         />
-        <div class="timeline-card">
-          <h2 class="timeline-month">
+        <div class="surface">
+          <h2 class="m-0 px-5 py-3.5 text-lg font-bold">
             {{ month }}
           </h2>
-          <div class="neko-divider" />
-          <ul class="timeline-list">
+          <div class="divider" />
+          <ul class="m-0 list-none p-0">
             <li
               v-for="post in monthPosts"
               :key="post.path"
-              class="timeline-row"
+              class="border-b border-solid border-black/14 last:border-b-0"
             >
               <NuxtLink
                 :to="post.path"
-                class="timeline-link"
+                class="block px-5 py-3 text-inherit no-underline transition-colors duration-200 hover:bg-ink hover:text-paper"
               >
                 {{ post.title }}
               </NuxtLink>
@@ -42,81 +46,3 @@ useSeoMeta({
   title: '归档',
 })
 </script>
-
-<style scoped lang="less">
-.archive-page {
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.timeline {
-  position: relative;
-  padding-left: 28px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-
-  &::before {
-    content: '';
-    position: absolute;
-    left: 7px;
-    top: 8px;
-    bottom: 8px;
-    width: 2px;
-    background: #000000;
-  }
-}
-
-.timeline-item {
-  position: relative;
-}
-
-.timeline-dot {
-  position: absolute;
-  left: -28px;
-  top: 20px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ff8a65;
-  border: 2px solid #000000;
-}
-
-.timeline-card {
-  border: 2px solid #000000;
-}
-
-.timeline-month {
-  margin: 0;
-  padding: 14px 20px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.timeline-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.timeline-row {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.14);
-
-  &:last-child {
-    border-bottom: none;
-  }
-}
-
-.timeline-link {
-  display: block;
-  padding: 12px 20px;
-  text-decoration: none;
-  color: inherit;
-  transition: background-color 200ms ease, color 200ms ease;
-
-  &:hover {
-    background: #000000;
-    color: #ffffff;
-  }
-}
-</style>

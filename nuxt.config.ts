@@ -2,6 +2,8 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/content',
     '@nuxt/eslint',
+    '@nuxt/devtools',
+    '@unocss/nuxt',
   ],
   devtools: { enabled: true },
   app: {
@@ -19,6 +21,9 @@ export default defineNuxtConfig({
       link: [
         { rel: 'icon', type: 'image/png', href: '/images/favicon.png' },
       ],
+      noscript: [
+        { innerHTML: '<style>#loading-page{display:none!important}</style>' },
+      ],
     },
     pageTransition: {
       name: 'fade-slide',
@@ -26,7 +31,8 @@ export default defineNuxtConfig({
     },
   },
   css: [
-    '~/assets/css/main.less',
+    'uno.css',
+    '~/assets/css/main.css',
   ],
   content: {
     experimental: {
@@ -41,6 +47,10 @@ export default defineNuxtConfig({
       },
     },
   },
+  devServer: {
+    host: '127.0.0.1',
+    port: 5773,
+  },
   compatibilityDate: '2026-11-30',
   nitro: {
     prerender: {
@@ -52,5 +62,8 @@ export default defineNuxtConfig({
     config: {
       stylistic: true,
     },
+  },
+  unocss: {
+    autoImport: false,
   },
 })

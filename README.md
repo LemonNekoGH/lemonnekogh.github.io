@@ -1,20 +1,20 @@
-# temp
+# 柠喵的布洛阁
 
-## Build Setup
+## 快速上手
 
 ```bash
-# install dependencies
-$ yarn install
-
-# serve with hot reload at localhost:3000
-$ yarn dev
-
-# build for production and launch server
-$ yarn build
-$ yarn start
-
-# generate static project
-$ yarn generate
+pnpm install
+pnpm dev      # 启动开发服务器，http://127.0.0.1:5773
+pnpm build    # 生成静态站点到 .output/public
+pnpm preview  # 本地预览构建结果
 ```
 
-For detailed explanation on how things work, check out [Nuxt.js docs](https://nuxtjs.org).
+## 启动 Storybook
+
+组件工作台使用 [Histoire](https://histoire.dev/)，故事位于 `app/stories`。
+
+```bash
+pnpm story:dev      # 启动组件工作台，localhost:6006
+pnpm story:build    # 构建静态故事站到 .histoire/dist
+pnpm story:preview  # 预览构建后的故事站
+```

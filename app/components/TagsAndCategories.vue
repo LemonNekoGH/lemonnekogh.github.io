@@ -1,23 +1,24 @@
 <template>
-  <div class="taxonomy-page">
-    <section class="taxonomy-card">
-      <div class="taxonomy-title">
+  <div class="max-w-[1220px] mx-auto flex flex-col gap-5">
+    <section class="surface">
+      <div class="px-5 py-4 text-xl font-bold">
         {{ showType === 'tags' ? '标签' : '分类' }}
       </div>
-      <div class="neko-divider" />
-      <div class="taxonomy-body">
-        <div class="tags">
+      <div class="divider" />
+      <div class="p-5">
+        <div class="flex flex-wrap gap-2.5">
           <NuxtLink
             v-for="item of items"
             :key="item"
             :to="`/${showType}?active=${encodeURIComponent(item)}`"
-            class="taxonomy-chip"
-            :class="{ 'is-active': activeItem === item }"
-            :style="{ backgroundColor: showType === 'tags' ? tagColorMap[item] : '#ff8a65' }"
+            class="chip"
+            :class="activeItem === item ? 'border-ink' : 'border-transparent'"
+            :style="{ backgroundColor: showType === 'tags' ? tagColorMap[item] : 'var(--color-accent)' }"
+            :aria-current="activeItem === item ? 'page' : undefined"
           >
             <span
               v-if="activeItem === item"
-              class="chip-check"
+              class="font-bold"
               aria-hidden="true"
             >✓</span>
             <span>{{ item }}</span>
@@ -28,7 +29,7 @@
 
     <div
       v-if="filteredPosts.length > 0"
-      class="filtered-posts"
+      class="flex flex-col gap-5"
     >
       <PostCardEl
         v-for="post of filteredPosts"
@@ -64,59 +65,3 @@ const filteredPosts = computed(() => {
   return posts.value.filter(post => post.category === activeItem.value)
 })
 </script>
-
-<style scoped lang="less">
-.taxonomy-page {
-  max-width: 1220px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.taxonomy-card {
-  border: 2px solid #000000;
-}
-
-.taxonomy-title {
-  padding: 16px 20px;
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.taxonomy-body {
-  padding: 20px;
-}
-
-.taxonomy-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid transparent;
-  transition: transform 150ms ease, border-color 150ms ease;
-
-  &:hover {
-    transform: translateY(-1px);
-    border-color: #000000;
-  }
-
-  &.is-active {
-    border-color: #000000;
-  }
-}
-
-.chip-check {
-  font-weight: 700;
-}
-
-.filtered-posts {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-</style>

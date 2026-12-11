@@ -1,23 +1,23 @@
 <template>
-  <div class="friends-container">
-    <div class="grid">
+  <div class="max-w-[1220px] mx-auto">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <a
         v-for="data of cards"
         :key="data.url"
-        class="friend-card"
+        class="surface flex flex-col overflow-hidden text-inherit no-underline transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-ink hover:text-paper"
         :href="data.url"
         target="_blank"
         rel="noopener noreferrer"
       >
-        <div class="friend-avatar-wrap">
+        <div class="aspect-square w-full overflow-hidden border-b-2 border-solid border-ink bg-[#f5f5f5]">
           <img
             :src="data.imageUrl"
             :alt="data.name"
-            class="friend-avatar"
+            class="block h-full w-full object-cover"
             loading="lazy"
           >
         </div>
-        <div class="friend-name">{{ data.name }}</div>
+        <div class="px-4 py-3.5 text-lg font-bold">{{ data.name }}</div>
       </a>
     </div>
   </div>
@@ -43,59 +43,3 @@ useSeoMeta({
   title: '友链',
 })
 </script>
-
-<style lang="less" scoped>
-.friends-container {
-  max-width: 1220px;
-  margin: 0 auto;
-}
-
-.grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.friend-card {
-  display: flex;
-  flex-direction: column;
-  border: 2px solid #000000;
-  text-decoration: none;
-  color: inherit;
-  overflow: hidden;
-  transition: transform 200ms ease, background-color 200ms ease, color 200ms ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    background: #000000;
-    color: #ffffff;
-  }
-}
-
-.friend-avatar-wrap {
-  aspect-ratio: 1 / 1;
-  width: 100%;
-  background: #f5f5f5;
-  overflow: hidden;
-  border-bottom: 2px solid #000000;
-}
-
-.friend-avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.friend-name {
-  padding: 14px 16px;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-@media screen and (max-width: 600px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-</style>
