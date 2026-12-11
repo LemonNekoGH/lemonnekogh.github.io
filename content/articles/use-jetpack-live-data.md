@@ -1,6 +1,5 @@
 ---
 title: Jetpack LiveData的使用：实现Vue应用的响应式特性
-category: 记录
 tags:
   - Android
   - Jetpack LiveData

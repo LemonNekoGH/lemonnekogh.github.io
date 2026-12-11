@@ -1,5 +1,5 @@
 <template>
-  <TagsAndCategories show-type="tags" />
+  <TagPage />
 </template>
 
 <script setup lang="ts">

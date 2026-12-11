@@ -7,7 +7,6 @@ export default defineContentConfig({
       source: 'articles/**/*.md',
       schema: z.object({
         createTime: z.number(),
-        category: z.string().optional(),
         tags: z.array(z.string()).optional(),
         abbrlink: z.union([z.string(), z.number()]).optional(),
         wip: z.boolean().optional(),

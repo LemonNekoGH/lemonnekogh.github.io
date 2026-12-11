@@ -4,7 +4,6 @@ createTime: 1626003217105
 tags:
   - Go
   - MySQL
-category: 记录
 ---
 看来是没有办法进行长文章记录。那柠喵就直接写最重要的东西吧。
 

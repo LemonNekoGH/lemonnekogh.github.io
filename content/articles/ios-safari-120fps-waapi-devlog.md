@@ -1,5 +1,5 @@
 ---
-title: 一直以为是自己写卡了，原来是 iOS Safari / WKWebView 默认锁了 60 FPS
+title: 一直以为是自己写卡了，原来 iOS Safari 把动画锁帧了
 createTime: 1795969200000
 tags:
   - iOS
@@ -7,7 +7,6 @@ tags:
   - WKWebView
   - Web Animations API
   - DeskFleet
-category: DevLog
 ---
 
 做 DeskFleet 移动端的时候，我在 120Hz ProMotion 的 iPhone 上总觉得动效比原生 App 差一口气——一直以为是自己的弹簧或 Vue 渲染性能没写好，直到才知道是 WebKit 默认把 `requestAnimationFrame` 锁在了 60 FPS。这篇文章记录从发现真相、实机对照实验，到用 `animejs` 的 `waapi.animate()` 与原生 `scroll-snap` 把移动端横向切页、3×2 总览缩放和底部抽屉全部带上 120Hz，并在 iPhone（iOS 18.7）真机上抓出几个隐蔽大坑的完整过程。

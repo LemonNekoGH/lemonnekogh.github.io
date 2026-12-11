@@ -1,0 +1,390 @@
+/* UnoCSS preflight is disabled: supply its base border and transform defaults. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  --un-rotate: 0;
+  --un-rotate-x: 0;
+  --un-rotate-y: 0;
+  --un-rotate-z: 0;
+  --un-scale-x: 1;
+  --un-scale-y: 1;
+  --un-scale-z: 1;
+  --un-skew-x: 0;
+  --un-skew-y: 0;
+  --un-translate-x: 0;
+  --un-translate-y: 0;
+  --un-translate-z: 0;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  line-height: var(--leading-base);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.button-noselect {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.card-progress-bar {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 0;
+  pointer-events: none;
+  background-color: var(--color-ink);
+  transition:
+    width var(--duration-button-progress) var(--ease-out),
+    background-color var(--duration-button-progress) var(--ease-out);
+}
+
+.group:hover .card-progress-bar {
+  width: var(--space-2);
+}
+
+.group:active .card-progress-bar,
+.post-card.is-flying .card-progress-bar {
+  width: 100%;
+  background-color: var(--color-preloader-pink);
+}
+
+.post-card.is-flying .card-progress-bar {
+  top: calc(-1 * var(--border-width));
+  bottom: calc(-1 * var(--border-width));
+  border-top: var(--border-width) solid var(--color-ink);
+  border-bottom: var(--border-width) solid var(--color-ink);
+  transform-origin: left center;
+  transition: none;
+  animation: card-progress-fly 300ms cubic-bezier(1, 0, 1, 0) forwards;
+}
+
+.post-card.is-flying {
+  z-index: 10;
+}
+
+@keyframes card-progress-fly {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(8);
+  }
+}
+
+.post-card-content {
+  transition: transform var(--duration-button-progress) var(--ease-out);
+}
+
+.post-card:hover .post-card-content {
+  transform: translateX(var(--space-2));
+}
+
+.page-transition-layer {
+  transform-origin: left center;
+}
+
+.page-transition-layer-entering {
+  animation: page-transition-in var(--duration-page-overlay) var(--ease-out) both;
+}
+
+.page-transition-layer-leaving {
+  transform-origin: right center;
+  animation: page-transition-out var(--duration-page-overlay) var(--ease-out) both;
+}
+
+@keyframes page-transition-in {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes page-transition-out {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 100% 0 0);
+}
+
+.progress-fill-pink {
+  background-color: var(--color-preloader-pink);
+}
+
+.progress-fill-blue {
+  background-color: var(--color-button-blue);
+}
+
+.button-ghost {
+  border-color: transparent;
+  transition: border-color var(--duration-button-progress) var(--ease-out);
+}
+
+.button-ghost:hover,
+.button-ghost:active {
+  border-color: var(--color-ink);
+  transition-delay: 0s;
+}
+
+.button-ghost:not(:hover):not(:active) {
+  transition-delay: var(--duration-button-progress);
+}
+
+@keyframes progress-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes progress-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+.progress-pink-in .progress-fill-pink,
+.progress-blue-in .progress-fill-blue {
+  animation: progress-in var(--duration-button-progress) var(--ease-out) both;
+}
+
+.button-ghost.progress-pink-in .progress-fill-pink {
+  animation-delay: var(--duration-button-progress);
+}
+
+.progress-pink-out .progress-fill-pink,
+.progress-blue-out .progress-fill-blue {
+  animation: progress-out var(--duration-button-progress) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-ghost,
+  .button-ghost:not(:hover):not(:active) {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
+
+  .button-ghost.progress-pink-in .progress-fill-pink {
+    animation-delay: 0ms;
+  }
+
+  .progress-pink-in .progress-fill-pink,
+  .progress-pink-out .progress-fill-pink,
+  .progress-blue-in .progress-fill-blue,
+  .progress-blue-out .progress-fill-blue {
+    animation-duration: 1ms;
+  }
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.preloader-skip #loading-page {
+  display: none !important;
+}
+
+.blog-content {
+  word-break: break-word;
+}
+
+.blog-content h1,
+.blog-content h2,
+.blog-content h3,
+.blog-content h4 {
+  margin-top: 1.6em;
+  margin-bottom: 0.6em;
+  line-height: var(--leading-xl);
+}
+
+.blog-content h1 a,
+.blog-content h2 a,
+.blog-content h3 a,
+.blog-content h4 a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.blog-content h3 {
+  line-height: var(--leading-xl);
+  font-size: var(--text-xl);
+}
+
+.blog-content h4 {
+  font-size: var(--text-lg);
+}
+
+.blog-content p {
+  margin: 0.85em 0;
+}
+
+.blog-content a {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.blog-content blockquote {
+  margin: 16px 0;
+  padding: 8px 16px;
+  border-left: 4px solid var(--color-ink);
+  background: var(--color-blockquote-bg);
+  color: var(--color-text-muted);
+}
+
+.blog-content blockquote p {
+  margin: 4px 0;
+}
+
+.blog-content hr {
+  border: 0;
+  border-top: var(--border);
+  margin: 28px 0;
+}
+
+.blog-content ul,
+.blog-content ol {
+  padding-left: 1.6em;
+  margin: 0.85em 0;
+}
+
+.blog-content li {
+  margin: 0.35em 0;
+}
+
+.blog-content code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  padding: 2px 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-subtle);
+}
+
+.blog-content pre {
+  border: var(--border);
+  background-color: var(--color-paper) !important;
+  padding: 14px 16px;
+  overflow-x: auto;
+  margin: 16px 0;
+  line-height: 1.55;
+}
+
+.blog-content pre code {
+  padding: 0;
+  background-color: transparent !important;
+  font-size: 0.88em;
+}
+
+.blog-content img {
+  max-width: 100%;
+  height: auto;
+}
+
+.blog-content table {
+  width: 100%;
+  max-width: 100%;
+  margin: 20px auto;
+  border: var(--border);
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.blog-content th,
+.blog-content td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-right: 1px solid var(--color-border-subtle);
+  text-align: left;
+}
+
+.blog-content th:last-child,
+.blog-content td:last-child {
+  border-right: none;
+}
+
+.blog-content thead th {
+  background: var(--color-subtle);
+  font-weight: 700;
+  border-bottom: var(--border);
+}
+
+.blog-content tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fade-slide-enter-from {
+  opacity: 0;
+  transform: translateX(-5px);
+}
+
+.fade-slide-enter-active {
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+
+.fade-slide-leave-active {
+  transition: opacity var(--duration-base) var(--ease-standard), transform var(--duration-base) var(--ease-standard);
+}
+
+.fade-slide-enter-to,
+.fade-slide-leave-from {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fade-slide-leave-to {
+  opacity: 0;
+  transform: translateX(5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
