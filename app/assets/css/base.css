@@ -46,6 +46,84 @@ button {
   user-select: none;
 }
 
+.button-fill,
+.button-text-overlay {
+  clip-path: inset(0 100% 0 0);
+}
+
+.button-fill {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.button-ghost {
+  overflow: visible;
+}
+
+.button-ghost .button-fill {
+  inset: calc(-1 * var(--border-width));
+}
+
+.button-fill-pink {
+  background-color: var(--color-preloader-pink);
+}
+
+.button-fill-blue {
+  background-color: var(--color-button-blue);
+}
+
+.button-text-overlay {
+  pointer-events: none;
+}
+
+@keyframes button-progress-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes button-progress-out {
+  from {
+    clip-path: inset(0 0 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+
+.button-pink-in .button-fill-pink,
+.button-pink-in .button-text-pink,
+.button-blue-in .button-fill-blue,
+.button-blue-in .button-text-blue {
+  animation: button-progress-in var(--duration-button-progress) var(--ease-button) both;
+}
+
+.button-pink-out .button-fill-pink,
+.button-pink-out .button-text-pink,
+.button-blue-out .button-fill-blue,
+.button-blue-out .button-text-blue {
+  animation: button-progress-out var(--duration-button-progress) var(--ease-button) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button-pink-in .button-fill-pink,
+  .button-pink-in .button-text-pink,
+  .button-pink-out .button-fill-pink,
+  .button-pink-out .button-text-pink,
+  .button-blue-in .button-fill-blue,
+  .button-blue-in .button-text-blue,
+  .button-blue-out .button-fill-blue,
+  .button-blue-out .button-text-blue {
+    animation-duration: 1ms;
+  }
+}
+
 :focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);

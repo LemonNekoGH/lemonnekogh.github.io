@@ -15,6 +15,7 @@
   --color-amber-600: #d97706;
   --color-pink-400: #fc7299;
   --color-blue-300: #5bcefa;
+  --color-blue-400: #4abfe6;
 
   /* Semantic color roles. */
   --color-ink: var(--color-black);
@@ -37,6 +38,7 @@
   --color-warning-text: var(--color-orange-700);
   --color-preloader-pink: var(--color-pink-400);
   --color-preloader-blue: var(--color-blue-300);
+  --color-button-blue: var(--color-blue-400);
 
   /* Typography. */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -82,7 +84,6 @@
 
   /* Borders and shape. */
   --border-width: 2px;
-  --button-press-inset: 4px;
   --border: var(--border-width) solid var(--color-border);
   --radius-sm: 4px;
   --radius-full: 9999px;
@@ -90,8 +91,10 @@
   /* Motion. */
   --duration-fast: 150ms;
   --duration-base: 250ms;
+  --duration-button-progress: 250ms;
   --ease-standard: ease;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-button: cubic-bezier(0, 0.8, 0.3, 1);
 
   /* Focus. */
   --focus-width: 2px;

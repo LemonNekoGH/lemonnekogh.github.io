@@ -139,14 +139,20 @@ repeating `max-w-[1220px]` or arbitrary padding.
 `BaseButton` is the only component with its own token decisions. It exposes:
 
 - `variant`: `primary` (accent fill, black label), `secondary` (paper, black border),
-  `ghost` (transparent until hover; hover fills ink and inverts the label).
-- `size`: `sm` (36px min-height), `md` (44px min-height). Vertical space comes from
-  the fixed height and flex centering, not symmetric padding; labels use the
-  control line-height (`1.25`).
-- Pressed state: the label and icon scale to `0.9`; the background face shrinks
-  by a fixed `4px` inset on every side. This keeps the border-to-background gap
-  uniform instead of scaling differently by width and height. The border and
-  outer button box stay fixed.
+  `ghost` (paper fill, transparent border). All three keep the border unchanged.
+- Mouse enters: the pink layer expands from the left and stays.
+- Mouse leaves without pressing: the pink layer retracts toward the right.
+- Pressed: the pink layer retracts toward the right and the blue layer expands
+  from the left.
+- Release while hovering: the blue layer retracts toward the right; after a
+  short delay the pink layer expands from the left again.
+- Leave while still pressed: the blue layer retracts toward the right; after a
+  short delay the pink layer expands from the left. Re-entering while still
+  pressed expands the blue layer again.
+- All progress retractions move toward the right.
+- `size`: `sm` (28px height), `md` (36px height), with `12px` / `14px`
+  horizontal label padding. Vertical space comes from the fixed height and flex
+  centering, not symmetric padding; labels use the control line-height (`1.25`).
 - `to` (NuxtLink), `href` (anchor), or a native `<button>`.
 - Button labels are not selectable (`user-select: none`) so pressing or
   double-clicking does not create a text selection.
