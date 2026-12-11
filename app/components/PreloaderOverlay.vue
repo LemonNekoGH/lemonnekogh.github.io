@@ -2,271 +2,115 @@
   <div
     v-if="visible"
     id="loading-page"
-    :class="{ 'scale-x-out': pageClosing }"
-    @animationend="onAnimationEnd"
+    class="fixed inset-0 z-[99999] h-full w-full overflow-hidden motion-reduce:hidden"
   >
     <div
-      v-if="showLayer1"
-      id="loading-page-1"
+      ref="blue"
+      class="absolute inset-0 h-full w-full origin-right bg-preloader-blue"
+    />
+    <div
+      ref="pink"
+      class="absolute inset-0 h-full w-full origin-right bg-preloader-pink"
+    />
+    <div
+      id="loading-page-content-clip"
+      ref="clip"
+      class="absolute top-0 right-0 h-full w-full overflow-hidden"
     >
-      <div id="loading-page-content">
+      <div
+        id="loading-page-content"
+        class="absolute top-0 right-0 flex h-full w-screen items-center justify-center"
+      >
         <div
-          id="loading-page-text"
-          :class="textClass"
-        >
-          {{ label }}
-        </div>
-        <div
-          id="loading-page-progress"
-          :class="progressClass"
+          id="loading-page-content-box"
+          class="flex w-1/2 flex-col text-center text-[25px] leading-[50px] text-paper min-[1264px]:w-2/5 min-[1904px]:w-[30%]"
         >
           <div
-            id="loading-page-progress-bar"
-            :class="barClass"
-          />
+            id="loading-page-text"
+            ref="text"
+            class="transform scale-0"
+          >
+            {{ label }}
+          </div>
+          <div
+            id="loading-page-progress"
+            ref="progress"
+            class="box-content h-5 transform scale-0 border-2 border-solid border-paper bg-white/50"
+          >
+            <div
+              id="loading-page-progress-bar"
+              ref="bar"
+              class="relative -top-0.5 h-6 w-[66.6%] origin-left transform scale-x-0 bg-paper"
+            />
+          </div>
         </div>
       </div>
     </div>
-    <div
-      id="loading-page-2"
-      :class="layer2Class"
-    />
   </div>
 </template>
 
 <script setup lang="ts">
-const visible = ref(false)
-const showLayer1 = ref(true)
+import { createTimeline, cubicBezier } from 'animejs'
+
+const visible = ref(true)
 const label = ref('Preloading')
-const textClass = ref('loading-start')
-const progressClass = ref('scale-0')
-const barClass = ref('scale-x-0')
-const layer2Class = ref('scale-x-0')
-const pageClosing = ref(false)
 
-let stepTimer: ReturnType<typeof setTimeout> | undefined
-let closeTimer: ReturnType<typeof setTimeout> | undefined
+const blue = useTemplateRef<HTMLElement>('blue')
+const pink = useTemplateRef<HTMLElement>('pink')
+const clip = useTemplateRef<HTMLElement>('clip')
+const text = useTemplateRef<HTMLElement>('text')
+const progress = useTemplateRef<HTMLElement>('progress')
+const bar = useTemplateRef<HTMLElement>('bar')
 
-onMounted(() => {
+let timeline: ReturnType<typeof createTimeline> | undefined
+
+onMounted(async () => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    visible.value = false
     return
   }
-  visible.value = true
-  stepTimer = setTimeout(() => {
-    progressClass.value = 'loading-start'
-  }, 250)
+
+  const blueEl = blue.value
+  const pinkEl = pink.value
+  const clipEl = clip.value
+  const textEl = text.value
+  const progressEl = progress.value
+  const barEl = bar.value
+  if (!blueEl || !pinkEl || !clipEl || !textEl || !progressEl || !barEl) return
+
+  const ease = cubicBezier(0, 0, 0.13, 1)
+  const animation = createTimeline({
+    defaults: {
+      ease,
+      duration: 750,
+    },
+    autoplay: false,
+  })
+    .add(textEl, { scale: [0, 1], duration: 1000 }, 0)
+    .add(progressEl, { scale: [0, 1], duration: 1000 }, 250)
+    .add(textEl, { opacity: [1, 0], duration: 250, ease: 'linear' }, 1000)
+    .add(barEl, { scaleX: [0, 1] }, 1250)
+    .call(() => {
+      label.value = 'Loading'
+    }, 1250)
+    .add(textEl, { opacity: [0, 1], duration: 250, ease: 'linear' }, 1250)
+    .add(barEl, { scaleX: [1, 8], duration: 1000, ease: cubicBezier(1, 0, 1, 0) }, 2000)
+    .add(pinkEl, { scaleX: [1, 0] }, 3000)
+    .add(clipEl, { width: ['100%', '0%'] }, 3000)
+    .add(blueEl, { scaleX: [1, 0] }, 3250)
+    .call(() => {
+      timeline = undefined
+      visible.value = false
+    }, 4350)
+
+  // animation.speed = 0.05
+  timeline = animation
+  timeline.play()
+  await animation
 })
 
 onBeforeUnmount(() => {
-  if (stepTimer) clearTimeout(stepTimer)
-  if (closeTimer) clearTimeout(closeTimer)
+  timeline?.cancel()
+  timeline = undefined
 })
-
-function onAnimationEnd(event: AnimationEvent) {
-  const target = event.target as HTMLElement | null
-  if (!target) return
-  const name = event.animationName
-
-  if (target.id === 'loading-page-text') {
-    if (name === 'preloader-scale-in') {
-      textClass.value = 'fade-out'
-    }
-    else if (name === 'preloader-fade-out') {
-      label.value = 'Loading'
-      textClass.value = 'fade-in'
-    }
-  }
-  else if (target.id === 'loading-page-progress') {
-    if (name === 'preloader-scale-in') {
-      barClass.value = 'scale-x-in'
-    }
-  }
-  else if (target.id === 'loading-page-progress-bar') {
-    if (name === 'preloader-scale-x-in') {
-      barClass.value = 'loading-progress-break'
-    }
-    else if (name === 'preloader-scale-x-infinity') {
-      layer2Class.value = 'scale-x-in'
-      closeTimer = setTimeout(() => {
-        pageClosing.value = true
-      }, 250)
-    }
-  }
-  else if (target.id === 'loading-page-2') {
-    if (name === 'preloader-scale-x-in') {
-      showLayer1.value = false
-    }
-  }
-  else if (target.id === 'loading-page') {
-    if (name === 'preloader-scale-x-out') {
-      visible.value = false
-    }
-  }
-}
 </script>
-
-<style>
-@keyframes preloader-scale-in {
-  0% {
-    transform: scale(0);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes preloader-scale-x-in {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  100% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-}
-
-@keyframes preloader-scale-x-out {
-  0% {
-    transform: scaleX(1);
-    transform-origin: right;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: right;
-  }
-}
-
-@keyframes preloader-fade-out {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes preloader-fade-in {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes preloader-scale-x-infinity {
-  0% {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  100% {
-    transform: scaleX(8);
-    transform-origin: left;
-  }
-}
-</style>
-
-<style scoped>
-.loading-start {
-  animation: cubic-bezier(0, 0, 0.13, 1) preloader-scale-in 1000ms forwards;
-}
-
-.fade-out {
-  animation: linear preloader-fade-out 250ms forwards;
-}
-
-.fade-in {
-  animation: linear preloader-fade-in 250ms forwards;
-}
-
-.scale-0 {
-  transform: scale(0);
-}
-
-.scale-x-0 {
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-.scale-x-in {
-  animation: cubic-bezier(0, 0, 0.13, 1) preloader-scale-x-in 750ms forwards;
-}
-
-.scale-x-out {
-  animation: cubic-bezier(0, 0, 0.13, 1) preloader-scale-x-out 750ms forwards;
-}
-
-.loading-progress-break {
-  animation: cubic-bezier(1, 0, 1, 0) preloader-scale-x-infinity 1000ms forwards;
-}
-
-#loading-page {
-  z-index: 99999;
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-#loading-page-1,
-#loading-page-2 {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-#loading-page-1 {
-  background-color: var(--color-preloader-pink);
-}
-
-#loading-page-2 {
-  background-color: var(--color-preloader-blue);
-}
-
-#loading-page-content {
-  color: var(--color-paper);
-  font-size: 25px;
-  line-height: 50px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  width: 50%;
-}
-
-#loading-page-progress {
-  box-sizing: content-box !important;
-  height: 20px;
-  border: 2px solid var(--color-paper);
-  background-color: rgba(255, 255, 255, 0.5);
-}
-
-#loading-page-progress-bar {
-  position: relative;
-  top: -2px;
-  height: 24px;
-  width: 66.6%;
-  background-color: var(--color-paper);
-}
-
-@media screen and (min-width: 1904px) {
-  #loading-page-content {
-    width: 30%;
-  }
-}
-
-@media screen and (min-width: 1264px) and (max-width: 1904px) {
-  #loading-page-content {
-    width: 40%;
-  }
-}
-</style>

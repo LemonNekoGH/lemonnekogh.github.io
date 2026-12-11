@@ -6,16 +6,16 @@
     >
       <div
         v-if="page.wip"
-        class="wip-alert"
+        class="border-2 border-solid border-warning bg-warning-bg px-4 py-3 text-sm font-semibold text-warning-text"
         role="status"
       >
         本文章尚未完成，内容可能出现较大改动
       </div>
-      <article class="article-card">
-        <div class="article-card-header">
+      <article class="surface mt-3">
+        <div class="flex items-stretch">
           <button
             type="button"
-            class="article-back-btn"
+            class="flex w-[90px] min-h-[90px] shrink-0 items-center justify-center text-ink transition-[background-color,color,transform] duration-[250ms] hover:bg-ink hover:text-paper active:scale-90 max-[600px]:w-16 max-[600px]:min-h-[72px]"
             aria-label="返回"
             @click="goBack"
           >
@@ -34,20 +34,20 @@
               <path d="M12 19l-7-7 7-7" />
             </svg>
           </button>
-          <div class="neko-divider-right" />
-          <div class="article-card-header-titles">
-            <h1 class="article-title">
+          <div class="divider-right" />
+          <div class="min-w-0 flex-1 p-5 max-[600px]:p-4">
+            <h1 class="m-0 text-xl font-bold leading-[1.4]">
               {{ page.title }}
             </h1>
-            <div class="article-subtitle">
-              <div class="post-times">
+            <div>
+              <div class="mt-1.5 flex flex-row text-sm text-muted max-[600px]:flex-col">
                 <div>发布时间：{{ createTime }}</div>
               </div>
             </div>
           </div>
         </div>
-        <div class="neko-divider" />
-        <div class="article-content">
+        <div class="divider" />
+        <div class="p-5 max-[600px]:p-4">
           <ContentRenderer
             :value="page"
             class="blog-content"
@@ -97,88 +97,3 @@ function goBack() {
   }
 }
 </script>
-
-<style scoped>
-.post-times {
-  display: flex;
-  flex-direction: row;
-  font-size: 14px;
-  color: var(--color-muted);
-  margin-top: 6px;
-}
-
-.wip-alert {
-  border: var(--border-width) solid var(--color-warning-border);
-  background: var(--color-warning-bg);
-  color: var(--color-warning-text);
-  padding: 12px 16px;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.article-card {
-  margin-top: 12px;
-  border: var(--border);
-}
-
-.article-card-header {
-  display: flex;
-  align-items: stretch;
-}
-
-.article-card-header-titles {
-  padding: 20px;
-  min-width: 0;
-  flex: 1;
-}
-
-.article-title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: bold;
-  line-height: 1.4;
-}
-
-.article-content {
-  padding: 20px;
-}
-
-.article-back-btn {
-  transition:
-    background-color var(--transition-base),
-    color var(--transition-base),
-    transform var(--transition-base);
-  min-height: 90px;
-  width: 90px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-ink);
-}
-
-.article-back-btn:hover {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.article-back-btn:active {
-  transform: scale(0.9);
-}
-
-@media screen and (max-width: 600px) {
-  .post-times {
-    flex-direction: column;
-  }
-
-  .article-back-btn {
-    width: 64px;
-    min-height: 72px;
-  }
-
-  .article-card-header-titles,
-  .article-content {
-    padding: 16px;
-  }
-}
-</style>

@@ -4,21 +4,21 @@
       <div class="px-5 py-4 text-xl font-bold">
         {{ showType === 'tags' ? '标签' : '分类' }}
       </div>
-      <div class="neko-divider" />
+      <div class="divider" />
       <div class="p-5">
         <div class="flex flex-wrap gap-2.5">
           <NuxtLink
             v-for="item of items"
             :key="item"
             :to="`/${showType}?active=${encodeURIComponent(item)}`"
-            class="taxonomy-chip"
-            :class="{ 'is-active': activeItem === item }"
+            class="chip"
+            :class="activeItem === item ? 'border-ink' : 'border-transparent'"
             :style="{ backgroundColor: showType === 'tags' ? tagColorMap[item] : 'var(--color-accent)' }"
             :aria-current="activeItem === item ? 'page' : undefined"
           >
             <span
               v-if="activeItem === item"
-              class="chip-check"
+              class="font-bold"
               aria-hidden="true"
             >✓</span>
             <span>{{ item }}</span>
@@ -65,33 +65,3 @@ const filteredPosts = computed(() => {
   return posts.value.filter(post => post.category === activeItem.value)
 })
 </script>
-
-<style scoped>
-.taxonomy-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  color: var(--color-paper);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid transparent;
-  transition:
-    transform var(--transition-fast) ease,
-    border-color var(--transition-fast) ease;
-}
-
-.taxonomy-chip:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-ink);
-}
-
-.taxonomy-chip.is-active {
-  border-color: var(--color-ink);
-}
-
-.chip-check {
-  font-weight: 700;
-}
-</style>

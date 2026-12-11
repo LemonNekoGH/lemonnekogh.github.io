@@ -1,17 +1,17 @@
 <template>
   <NuxtLink
     :to="data.path"
-    class="post-card"
+    class="surface group block cursor-pointer p-5 no-underline text-inherit transition-all duration-[250ms] hover:border-l-[10px] active:bg-ink active:text-paper"
   >
-    <div class="post-card-title">
+    <div class="text-xl font-bold">
       {{ data.title }}
     </div>
-    <div class="post-card-info">
+    <div class="mt-2.5 text-sm text-muted group-active:text-white/87">
       {{ createTime }}
     </div>
     <div
       v-if="data.description"
-      class="post-card-description"
+      class="mt-5 text-sm leading-[1.7]"
     >
       {{ data.description }}
     </div>
@@ -28,49 +28,3 @@ const props = defineProps<{
 
 const createTime = computed(() => formatDateTime(props.data.createTime))
 </script>
-
-<style scoped>
-.post-card {
-  display: block;
-  text-decoration: none;
-  color: inherit;
-  transition:
-    border-left-width var(--transition-base),
-    background-color var(--transition-base),
-    color var(--transition-base);
-  border: var(--border);
-  box-sizing: border-box;
-  padding: 20px;
-  cursor: pointer;
-}
-
-.post-card:hover {
-  border-left-width: 10px;
-}
-
-.post-card:active {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.post-card-title {
-  font-size: 20px;
-  font-weight: bold;
-}
-
-.post-card-info {
-  margin-top: 10px;
-  font-size: 14px;
-  color: var(--color-muted);
-}
-
-.post-card-description {
-  margin-top: 20px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.post-card:active .post-card-info {
-  color: rgb(255 255 255 / 87%);
-}
-</style>

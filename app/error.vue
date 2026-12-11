@@ -1,15 +1,15 @@
 <template>
-  <div class="card-404-container">
-    <div class="card-404">
-      <div class="card-404-code">
+  <div class="min-h-screen flex items-center justify-center">
+    <div class="flex flex-col items-center justify-center px-5 py-10 font-medium text-accent-light">
+      <div class="text-[96px] leading-[1.1]">
         {{ error?.statusCode || 404 }}
       </div>
-      <div class="card-404-text">
+      <div class="mt-2 text-2xl text-[#333]">
         {{ error?.statusCode === 404 ? '页面被猫咪吃掉了' : (error?.statusMessage || '发生了一些错误') }}
       </div>
       <button
         type="button"
-        class="btn-back"
+        class="mt-6 border-2 border-solid border-ink px-5 py-2 font-bold text-ink transition-colors duration-[250ms] hover:bg-ink hover:text-paper"
         @click="handleBack"
       >
         返回首页
@@ -29,49 +29,3 @@ function handleBack() {
   clearError({ redirect: '/' })
 }
 </script>
-
-<style scoped>
-.card-404-container {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.card-404 {
-  align-items: center;
-  justify-content: center;
-  display: flex;
-  flex-direction: column;
-  color: var(--color-accent-light);
-  font-weight: 500;
-  padding: 40px 20px;
-}
-
-.card-404-code {
-  font-size: 96px;
-  line-height: 1.1;
-}
-
-.card-404-text {
-  font-size: 24px;
-  margin-top: 8px;
-  color: #333333;
-}
-
-.btn-back {
-  margin-top: 24px;
-  border: var(--border);
-  padding: 8px 20px;
-  font-weight: bold;
-  color: var(--color-ink);
-  transition:
-    background-color var(--transition-base),
-    color var(--transition-base);
-}
-
-.btn-back:hover {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-</style>

@@ -26,6 +26,8 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
 }
 
 html,
@@ -53,16 +55,6 @@ button {
 :focus-visible {
   outline: 2px solid var(--color-accent-dark);
   outline-offset: 2px;
-}
-
-.neko-divider {
-  height: 2px;
-  border-top: var(--border);
-  box-sizing: border-box;
-}
-
-.neko-divider-right {
-  border-right: var(--border);
 }
 
 .blog-content {

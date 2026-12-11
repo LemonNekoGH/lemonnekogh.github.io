@@ -2,6 +2,7 @@ export default defineNuxtConfig({
   modules: [
     '@nuxt/content',
     '@nuxt/eslint',
+    '@nuxt/devtools',
     '@unocss/nuxt',
   ],
   devtools: { enabled: true },
@@ -19,6 +20,9 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/images/favicon.png' },
+      ],
+      noscript: [
+        { innerHTML: '<style>#loading-page{display:none!important}</style>' },
       ],
     },
     pageTransition: {
