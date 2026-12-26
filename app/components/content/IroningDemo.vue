@@ -1,91 +1,107 @@
 <template>
   <section
-    class="ironing-demo"
+    class="surface my-6 overflow-hidden text-ink"
     aria-label="顶面熨烫原理交互演示"
   >
-    <div class="iron-diag">
+    <!-- Status metadata strip -->
+    <div class="flex flex-wrap items-center gap-2 border-b-2 border-solid border-ink bg-subtle px-4 py-3 text-xs tabular-nums">
       <span
-        class="iron-pill"
-        :class="stagePillClass"
+        class="border-2 border-solid px-2.5 py-0.5"
+        :class="showPinhole ? 'border-warning bg-warning-bg text-warning-text' : 'border-ink bg-surface text-muted'"
       >
-        当前阶段：<b>{{ stageLabel }}</b>
+        阶段：<b class="font-bold text-ink">{{ stageLabel }}</b>
       </span>
-      <span class="iron-pill">
-        喷嘴高度：<b>{{ nozzleZLabel }}</b>
+      <span class="border-2 border-solid border-ink bg-surface px-2.5 py-0.5 text-muted">
+        喷嘴高度：<b class="font-bold text-ink">{{ nozzleZLabel }}</b>
       </span>
-      <span class="iron-pill">
-        走线间距：<b>{{ spacingLabel }}</b>
-      </span>
-      <span
-        class="iron-pill"
-        :class="flowPillClass"
-      >
-        熨烫流量：<b>{{ flowBadgeLabel }}</b>
+      <span class="border-2 border-solid border-ink bg-surface px-2.5 py-0.5 text-muted">
+        线距：<b class="font-bold text-ink">{{ spacingLabel }}</b>
       </span>
       <span
         v-if="showPinhole"
-        class="iron-pill danger"
+        class="border-2 border-solid border-warning bg-warning-bg px-2.5 py-0.5 font-bold text-warning-text"
       >
-        深孔对比：<b>0.20 mm 孔 vs 0.0165 mm 膜</b>
+        0.20 mm 深孔 vs 0.0165 mm 熨烫膜
       </span>
     </div>
 
-    <div class="iron-toolbar">
-      <div class="iron-control-group">
-        <span class="iron-group-label">演示阶段</span>
-        <div class="iron-btn-row">
-          <button
-            type="button"
-            class="iron-btn primary"
+    <!-- Controls toolbar using BaseButton & system typography/spacing -->
+    <div class="flex flex-col gap-3 border-b-2 border-solid border-ink bg-surface p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <BaseButton
+            size="sm"
+            variant="default"
             @click="togglePlay"
           >
             {{ isPlaying ? '暂停' : progress >= 100 ? '重新播放' : '播放动画' }}
-          </button>
-          <button
-            type="button"
-            class="iron-btn"
+          </BaseButton>
+          <BaseButton
+            size="sm"
+            variant="ghost"
             @click="resetDemo"
           >
             重置
-          </button>
-          <button
-            type="button"
-            class="iron-btn"
-            :class="{ active: presetStage === 'printed' }"
+          </BaseButton>
+          <span
+            class="mx-1 h-5 w-0.5 bg-line"
+            aria-hidden="true"
+          />
+          <BaseButton
+            size="sm"
+            :variant="presetStage === 'printed' ? 'default' : 'ghost'"
+            :aria-pressed="presetStage === 'printed'"
             @click="jumpTo(45)"
           >
-            普通顶面完成
-          </button>
-          <button
-            type="button"
-            class="iron-btn"
-            :class="{ active: presetStage === 'ironing' }"
-            @click="jumpTo(74)"
+            普通顶面
+          </BaseButton>
+          <BaseButton
+            size="sm"
+            :variant="presetStage === 'ironing' ? 'default' : 'ghost'"
+            :aria-pressed="presetStage === 'ironing'"
+            @click="jumpTo(76)"
           >
-            熨烫过程中
-          </button>
-          <button
-            type="button"
-            class="iron-btn"
-            :class="{ active: presetStage === 'done' }"
+            熨烫中
+          </BaseButton>
+          <BaseButton
+            size="sm"
+            :variant="presetStage === 'done' ? 'default' : 'ghost'"
+            :aria-pressed="presetStage === 'done'"
             @click="jumpTo(100)"
           >
             熨烫完成
-          </button>
+          </BaseButton>
         </div>
+
+        <BaseButton
+          size="sm"
+          :variant="showPinhole ? 'default' : 'ghost'"
+          :aria-pressed="showPinhole"
+          @click="togglePinhole"
+        >
+          {{ showPinhole ? '✓ 遇到 0.20 mm 深孔洞' : '遇到 0.20 mm 深孔洞时' }}
+        </BaseButton>
       </div>
 
-      <div class="iron-scrubber-wrap">
-        <div class="iron-scrubber-labels">
-          <span>0% 起点</span>
-          <span :class="{ 'is-hot': progress < 45 }">阶段 1：普通顶面（0.42 mm）</span>
-          <span class="iron-phase-mark">45% 开始熨烫</span>
-          <span :class="{ 'is-hot': progress >= 45 }">阶段 2：顶面熨烫（0.15 mm · ΔZ=0）</span>
-          <span>{{ Math.round(progress) }}%</span>
+      <!-- Progress scrubber -->
+      <div class="flex flex-col gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted tabular-nums">
+          <span :class="progress < 45 ? 'font-bold text-ink' : ''">
+            阶段 1：普通顶面（0.42 mm）
+          </span>
+          <span class="font-bold text-accent-text">
+            45% 开始熨烫
+          </span>
+          <span :class="progress >= 45 ? 'font-bold text-ink' : ''">
+            阶段 2：原高度密排熨烫（0.15 mm）
+          </span>
+          <span class="font-bold text-ink">
+            {{ Math.round(progress) }}%
+          </span>
         </div>
-        <div class="iron-range-track">
+        <div class="relative flex h-7 items-center">
           <div
-            class="iron-range-split"
+            class="pointer-events-none absolute bottom-1 left-[45%] top-1 z-1 w-0.5 bg-accent-text"
             aria-hidden="true"
           />
           <input
@@ -100,51 +116,20 @@
           >
         </div>
       </div>
-
-      <div class="iron-split-controls">
-        <div class="iron-control-group">
-          <span class="iron-group-label">熨烫流量档位</span>
-          <div class="iron-btn-row">
-            <button
-              v-for="opt in flowOptions"
-              :key="opt.id"
-              type="button"
-              class="iron-btn"
-              :class="{ active: flowMode === opt.id }"
-              @click="selectFlow(opt.id)"
-            >
-              {{ opt.label }}
-            </button>
-          </div>
-        </div>
-
-        <div class="iron-control-group">
-          <span class="iron-group-label">对照实验（呼应下文排坑）</span>
-          <div class="iron-btn-row">
-            <button
-              type="button"
-              class="iron-btn"
-              :class="{ 'active-danger': showPinhole }"
-              :aria-pressed="showPinhole"
-              @click="togglePinhole"
-            >
-              {{ showPinhole ? '✓ 遇到 0.20 mm 深孔洞（已开启）' : '遇到 0.20 mm 深孔洞时' }}
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
 
-    <div class="iron-views">
-      <div class="iron-panel">
-        <div class="iron-panel-head">
-          <span>视角 1：横截面微观剖面（纵向放大）</span>
-          <span class="iron-panel-sub">喷嘴平底始终紧贴 Z = 3.80 mm</span>
+    <!-- Dual synchronized views -->
+    <div class="grid grid-cols-1 gap-4 bg-subtle p-4 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <!-- View 1: Cross-Section View -->
+      <div class="surface flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-solid border-ink bg-subtle px-3 py-2 text-sm font-bold text-ink">
+          <span>横截面剖面（纵向放大）</span>
+          <span class="text-xs font-normal text-muted">热喷嘴平底紧贴原顶面滑过</span>
         </div>
-        <div class="iron-svg-frame">
+        <div class="flex items-center justify-center bg-surface p-2.5">
           <svg
             viewBox="0 0 420 248"
-            class="iron-svg"
+            class="block h-auto w-full"
             role="img"
             aria-label="3D 打印顶面与熨烫横截面示意图"
           >
@@ -232,7 +217,7 @@
               下层实体（深蓝底板 / Z = 3.60 mm）
             </text>
 
-            <!-- Reference line for Z = 3.80 mm -->
+            <!-- Reference line for Z = 3.80 mm (flips opposite nozzle to avoid overlap) -->
             <line
               x1="28"
               y1="122"
@@ -242,55 +227,103 @@
               stroke-width="1.2"
               stroke-dasharray="5 4"
             />
+            <line
+              :x1="zLabelOnLeft ? 34 : 394"
+              y1="26"
+              :x2="zLabelOnLeft ? 34 : 394"
+              y2="122"
+              stroke="#b45309"
+              stroke-width="1"
+              stroke-dasharray="3 3"
+              stroke-opacity="0.7"
+            />
+            <circle
+              :cx="zLabelOnLeft ? 34 : 394"
+              cy="122"
+              r="2.5"
+              fill="#b45309"
+            />
+            <rect
+              :x="zLabelOnLeft ? 10 : 292"
+              y="8"
+              width="118"
+              height="18"
+              fill="#fffbeb"
+              stroke="#d97706"
+              stroke-width="1.2"
+            />
             <text
-              x="398"
-              y="116"
-              text-anchor="end"
+              :x="zLabelOnLeft ? 69 : 351"
+              y="20"
+              text-anchor="middle"
               class="svg-dim-warn"
             >
-              Z = 3.80 mm（ΔZ = 0）
+              Z = 3.80 mm（不抬升）
             </text>
 
             <!-- Un-ironed beads (Phase 1 printed rounded beads) -->
-            <g :clip-path="isIroningPhase ? `url(#${uid}-uniron-clip)` : undefined">
+            <g :clip-path="isIroningSweeping ? `url(#${uid}-uniron-clip)` : undefined">
               <template
-                v-for="(bead, idx) in beads"
-                :key="bead.id"
+                v-for="item in crossBeadStates"
+                :key="item.bead.id"
               >
-                <g v-if="beadVisible(idx)">
+                <g v-if="item.fill > 0.01">
                   <rect
-                    :x="bead.x"
-                    :y="beadTopY(idx)"
-                    :width="bead.w"
-                    :height="186 - beadTopY(idx)"
-                    rx="15"
-                    ry="15"
-                    :fill="bead.isWall ? '#5fa7b5' : '#88c4d0'"
+                    :x="item.drawX"
+                    y="122"
+                    :width="item.drawW"
+                    height="64"
+                    :rx="Math.min(15, item.drawW * 0.34)"
+                    :ry="15"
+                    :fill="item.bead.isWall ? '#5fa7b5' : '#88c4d0'"
                     stroke="#0f2440"
                     stroke-width="1.6"
                   />
-                  <!-- Squared bottom so beads sit flat on lower layer -->
                   <rect
-                    :x="bead.x + 0.8"
+                    :x="item.drawX + 0.8"
                     y="168"
-                    :width="bead.w - 1.6"
+                    :width="Math.max(0, item.drawW - 1.6)"
                     height="17.2"
-                    :fill="bead.isWall ? '#5fa7b5' : '#88c4d0'"
+                    :fill="item.bead.isWall ? '#5fa7b5' : '#88c4d0'"
                   />
-                  <!-- Specular ridge highlight -->
                   <path
-                    :d="`M ${bead.x + 12} ${beadTopY(idx) + 6} Q ${bead.x + bead.w / 2} ${beadTopY(idx) + 2} ${bead.x + bead.w - 12} ${beadTopY(idx) + 6}`"
+                    v-if="item.drawW > 26"
+                    :d="`M ${item.drawX + 10} 128 Q ${item.bead.cx} 124 ${item.drawX + item.drawW - 10} 128`"
                     fill="none"
                     stroke="#e0f4f8"
                     stroke-width="2"
                     stroke-linecap="round"
                   />
+                  <g
+                    v-if="item.isActive"
+                    :transform="`translate(${item.bead.cx}, 156)`"
+                  >
+                    <circle
+                      r="8"
+                      fill="#ffffff"
+                      fill-opacity="0.88"
+                      stroke="#0f2440"
+                      stroke-width="1.4"
+                    />
+                    <circle
+                      v-if="item.passOutOfPage"
+                      r="2.4"
+                      fill="#0f2440"
+                    />
+                    <path
+                      v-else
+                      d="M -3.8 -3.8 L 3.8 3.8 M 3.8 -3.8 L -3.8 3.8"
+                      stroke="#0f2440"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                    />
+                  </g>
                 </g>
               </template>
             </g>
 
-            <!-- Deep pinhole void marker when enabled -->
-            <g v-if="showPinhole && printedBeadCount >= 3">
+            <!-- Deep 0.20 mm pinhole cavity when toggled ON -->
+            <g v-if="showPinhole && pinholeRevealedInCross">
               <rect
                 :x="pinholeRect.x"
                 y="122"
@@ -299,19 +332,18 @@
                 fill="#0f2440"
                 fill-opacity="0.12"
               />
-              <!-- Vertical depth dimension arrow inside cavity -->
               <line
                 :x1="pinholeRect.cx"
                 y1="126"
                 :x2="pinholeRect.cx"
                 y2="182"
-                stroke="#dc2626"
+                stroke="#b45309"
                 stroke-width="1.6"
               />
               <path
                 :d="`M ${pinholeRect.cx - 4} 131 L ${pinholeRect.cx} 125 L ${pinholeRect.cx + 4} 131 M ${pinholeRect.cx - 4} 177 L ${pinholeRect.cx} 183 L ${pinholeRect.cx + 4} 177`"
                 fill="none"
-                stroke="#dc2626"
+                stroke="#b45309"
                 stroke-width="1.5"
               />
               <rect
@@ -319,138 +351,79 @@
                 y="145"
                 width="56"
                 height="18"
-                fill="#fef2f2"
-                stroke="#dc2626"
+                fill="#fffbeb"
+                stroke="#d97706"
                 stroke-width="1.2"
               />
               <text
                 :x="pinholeRect.cx"
                 y="157"
                 text-anchor="middle"
-                class="svg-dim-danger"
+                class="svg-dim-warn"
               >
                 0.20 mm
               </text>
             </g>
 
-            <!-- Ironed surface region (clipped behind nozzle during Phase 2) -->
+            <!-- Ironed smooth surface strictly trailing behind the nozzle -->
             <g
-              v-if="isIroningPhase"
+              v-if="isIroningSweeping"
               :clip-path="`url(#${uid}-iron-clip)`"
             >
-              <!-- Base solid fused body behind nozzle -->
-              <template
+              <g
                 v-for="seg in ironedSegments"
                 :key="seg.id"
               >
-                <!-- Optimal 20%: flat fused surface + 0.0165 mm top film -->
-                <g v-if="flowMode === 'optimal'">
-                  <rect
-                    :x="seg.x"
-                    y="122"
-                    :width="seg.w"
-                    height="64"
-                    fill="#88c4d0"
-                    stroke="#0f2440"
-                    stroke-width="1.5"
-                  />
-                  <!-- Faint internal fusion boundaries -->
-                  <line
-                    v-for="gx in seg.grooveXs"
-                    :key="gx"
-                    :x1="gx"
-                    y1="132"
-                    :x2="gx"
-                    y2="185"
-                    stroke="#5a9aa8"
-                    stroke-width="1"
-                    stroke-dasharray="3 3"
-                  />
-                  <!-- 0.0165 mm molten filler film -->
-                  <rect
-                    :x="seg.x"
-                    y="122"
-                    :width="seg.w"
-                    height="6.5"
-                    fill="#5bcefa"
-                    fill-opacity="0.72"
-                  />
-                  <line
-                    :x1="seg.x"
-                    y1="122"
-                    :x2="seg.x + seg.w"
-                    y2="122"
-                    stroke="#000000"
-                    stroke-width="2"
-                  />
-                </g>
-
-                <!-- Dry 0%: flattened tops, jagged tears, grooves still open -->
-                <g v-else-if="flowMode === 'dry'">
-                  <template
-                    v-for="bead in seg.beads"
-                    :key="bead.id"
-                  >
-                    <path
-                      :d="dryBeadPath(bead.x, bead.w)"
-                      :fill="bead.isWall ? '#5fa7b5' : '#88c4d0'"
-                      stroke="#0f2440"
-                      stroke-width="1.5"
-                    />
-                  </template>
-                  <!-- Dry fuzz / scratch burrs -->
-                  <path
-                    :d="dryFuzzPath(seg.x, seg.w)"
-                    fill="none"
-                    stroke="#d97706"
-                    stroke-width="1.6"
-                    stroke-linecap="round"
-                  />
-                </g>
-
-                <!-- Over 40%: excess plastic squeezing upward into overflow ridges -->
-                <g v-else>
-                  <rect
-                    :x="seg.x"
-                    y="122"
-                    :width="seg.w"
-                    height="64"
-                    fill="#88c4d0"
-                    stroke="#0f2440"
-                    stroke-width="1.5"
-                  />
-                  <path
-                    :d="overflowRidgePath(seg.x, seg.w)"
-                    fill="#ff8a65"
-                    fill-opacity="0.78"
-                    stroke="#9a3412"
-                    stroke-width="1.6"
-                  />
-                </g>
-              </template>
-
-              <!-- What happens over the 0.20 mm deep pinhole during ironing -->
-              <g v-if="showPinhole && ironClipX > pinholeRect.x">
-                <!-- Thin drooping film lips that cannot bridge/fill the 0.20 mm chasm -->
-                <path
-                  v-if="flowMode === 'optimal'"
-                  :d="`M ${pinholeRect.x} 122 L ${pinholeRect.x + 8} 124 L ${pinholeRect.x + 5} 131 L ${pinholeRect.x} 128 Z M ${pinholeRect.x + pinholeRect.w} 122 L ${pinholeRect.x + pinholeRect.w - 8} 124 L ${pinholeRect.x + pinholeRect.w - 5} 131 L ${pinholeRect.x + pinholeRect.w} 128 Z`"
-                  fill="#5bcefa"
+                <rect
+                  :x="seg.x"
+                  y="122"
+                  :width="seg.w"
+                  height="64"
+                  fill="#88c4d0"
                   stroke="#0f2440"
-                  stroke-width="1.1"
+                  stroke-width="1.5"
                 />
-                <path
-                  v-else-if="flowMode === 'over'"
-                  :d="`M ${pinholeRect.x} 118 Q ${pinholeRect.x + 12} 122 ${pinholeRect.x + 11} 136 L ${pinholeRect.x} 132 Z M ${pinholeRect.x + pinholeRect.w} 118 Q ${pinholeRect.x + pinholeRect.w - 12} 122 ${pinholeRect.x + pinholeRect.w - 11} 136 L ${pinholeRect.x + pinholeRect.w} 132 Z`"
-                  fill="#ff8a65"
-                  stroke="#9a3412"
-                  stroke-width="1.2"
+                <line
+                  v-for="gx in seg.grooveXs"
+                  :key="gx"
+                  :x1="gx"
+                  y1="132"
+                  :x2="gx"
+                  y2="185"
+                  stroke="#5a9aa8"
+                  stroke-width="1"
+                  stroke-dasharray="3 3"
+                />
+                <rect
+                  :x="seg.x"
+                  y="122"
+                  :width="seg.w"
+                  height="6.5"
+                  fill="#5bcefa"
+                  fill-opacity="0.72"
+                />
+                <line
+                  :x1="seg.x"
+                  y1="122"
+                  :x2="seg.x + seg.w"
+                  y2="122"
+                  stroke="#000000"
+                  stroke-width="2"
                 />
               </g>
+
+              <!-- Thin ironing lip drooping at the rim of the 0.20 mm cavity -->
+              <path
+                v-if="showPinhole && ironClipX > pinholeRect.x"
+                :d="`M ${pinholeRect.x} 122 L ${pinholeRect.x + 8} 124 L ${pinholeRect.x + 5} 131 L ${pinholeRect.x} 128 Z M ${pinholeRect.x + pinholeRect.w} 122 L ${pinholeRect.x + pinholeRect.w - 8} 124 L ${pinholeRect.x + pinholeRect.w - 5} 131 L ${pinholeRect.x + pinholeRect.w} 128 Z`"
+                fill="#5bcefa"
+                stroke="#0f2440"
+                stroke-width="1.1"
+              />
             </g>
 
-            <!-- Groove callout during Phase 1 / un-ironed state -->
-            <g v-if="printedBeadCount >= 2 && (!isIroningPhase || ironClipX < 120)">
+            <!-- Groove callout before ironing -->
+            <g v-if="completedCrossBeadCount >= 2 && (!isIroningSweeping || ironClipX < 120)">
               <line
                 x1="102"
                 y1="104"
@@ -484,14 +457,14 @@
               </text>
             </g>
 
-            <!-- Film thickness callout once optimal ironing passes left section -->
-            <g v-if="isIroningPhase && flowMode === 'optimal' && ironClipX > 158">
+            <!-- Ironed film callout after nozzle sweeps past -->
+            <g v-if="isIroningSweeping && ironClipX > 158">
               <line
                 x1="104"
                 y1="105"
                 x2="104"
                 y2="124"
-                stroke="#0369a1"
+                stroke="#000000"
                 stroke-width="1.3"
               />
               <rect
@@ -499,99 +472,71 @@
                 y="88"
                 width="116"
                 height="18"
-                fill="#f0f9ff"
-                stroke="#0369a1"
+                fill="#ffffff"
+                stroke="#000000"
                 stroke-width="1.3"
               />
               <text
                 x="106"
                 y="100"
                 text-anchor="middle"
-                class="svg-dim-blue"
+                class="svg-dim"
               >
                 0.0165 mm 平滑熨烫膜
               </text>
             </g>
 
-            <!-- Defect callout for dry / over modes -->
-            <g v-if="isIroningPhase && flowMode === 'dry' && ironClipX > 158">
-              <rect
-                x="48"
-                y="88"
-                width="118"
-                height="18"
-                fill="#fffbeb"
-                stroke="#d97706"
-                stroke-width="1.3"
-              />
-              <text
-                x="107"
-                y="100"
-                text-anchor="middle"
-                class="svg-dim-warn"
-              >
-                干刮起毛 · 沟槽未填满
-              </text>
-            </g>
-            <g v-if="isIroningPhase && flowMode === 'over' && ironClipX > 158">
-              <rect
-                x="48"
-                y="88"
-                width="122"
-                height="18"
-                fill="#fef2f2"
-                stroke="#dc2626"
-                stroke-width="1.3"
-              />
-              <text
-                x="109"
-                y="100"
-                text-anchor="middle"
-                class="svg-dim-danger"
-              >
-                溢料被刮刀挤起堆楞
-              </text>
-            </g>
-
             <!-- 220C Nozzle assembly -->
-            <g :transform="`translate(${crossNozzleX}, 0)`">
-              <!-- Heat radiation under nozzle flat during ironing -->
+            <g :transform="`translate(${crossNozzleState.x}, ${crossNozzleState.yOffset})`">
+              <g
+                v-if="crossNozzleState.moveDir !== 0"
+                :transform="crossNozzleState.moveDir > 0 ? 'translate(34, 62)' : 'translate(-34, 62)'"
+              >
+                <path
+                  :d="crossNozzleState.moveDir > 0 ? 'M -8 0 L 8 0 M 3 -4 L 8 0 L 3 4' : 'M 8 0 L -8 0 M -3 -4 L -8 0 L -3 4'"
+                  fill="none"
+                  :stroke="crossNozzleState.isTravel ? '#555555' : '#b45309'"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
+
               <rect
-                v-if="isIroningPhase"
+                v-if="isIroningSweeping && progress < 100"
                 x="-26"
                 y="122"
                 width="52"
                 height="16"
                 :fill="`url(#${uid}-heat-glow)`"
               />
-              <!-- Extrusion stream during Phase 1 or ironing -->
+
               <rect
-                v-if="!isIroningPhase && progress > 0 && progress < 45"
+                v-if="crossNozzleState.extrudingPhase1"
                 x="-7"
                 y="122"
                 width="14"
-                height="14"
+                height="16"
                 fill="#88c4d0"
               />
               <rect
-                v-else-if="isIroningPhase && flowMode !== 'dry' && progress < 100"
+                v-else-if="crossNozzleState.extrudingIron"
                 x="-5"
                 y="121"
                 width="10"
-                :height="flowMode === 'over' ? 8 : 5"
-                :fill="flowMode === 'over' ? '#ff8a65' : '#5bcefa'"
+                :height="crossNozzleState.overPinhole ? 11 : 5"
+                fill="#5bcefa"
               />
-              <!-- Upper heater block -->
+
               <rect
                 x="-28"
                 y="16"
                 width="56"
                 height="30"
-                fill="#222222"
+                fill="#111111"
                 stroke="#000000"
                 stroke-width="2"
               />
-              <!-- Hot glow band -->
               <rect
                 x="-26"
                 y="38"
@@ -607,7 +552,6 @@
               >
                 220°C
               </text>
-              <!-- Nozzle cone with wide flat ironing bottom -->
               <path
                 d="M -22 46 L 22 46 L 22 76 L 14 122 L -14 122 L -22 76 Z"
                 fill="#d4a259"
@@ -615,7 +559,6 @@
                 stroke-width="2"
                 stroke-linejoin="miter"
               />
-              <!-- Center 0.4 mm bore channel -->
               <rect
                 x="-4"
                 y="46"
@@ -624,13 +567,12 @@
                 fill="#1e293b"
                 fill-opacity="0.22"
               />
-              <!-- Flat tip highlight bar -->
               <line
                 x1="-14"
                 y1="122"
                 x2="14"
                 y2="122"
-                stroke="#ef4444"
+                stroke="#b45309"
                 stroke-width="2.5"
               />
             </g>
@@ -666,36 +608,29 @@
                 y="9"
                 class="svg-scale"
               >
-                0.42 mm（单条顶面线宽） · 熨烫间距 0.15 mm（密 2.8 倍）
+                0.42 mm 普通线宽 · 0.15 mm 熨烫线距（密近 3 倍）
               </text>
             </g>
           </svg>
         </div>
       </div>
 
-      <div class="iron-panel">
-        <div class="iron-panel-head">
-          <span>视角 2：俯视走线对比（冰蓝窄角区域）</span>
-          <span class="iron-panel-sub">{{ topViewSubLabel }}</span>
+      <!-- View 2: Top-Down Toolpath View -->
+      <div class="surface flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-solid border-ink bg-subtle px-3 py-2 text-sm font-bold text-ink">
+          <span>俯视走线（冰蓝窄角区域）</span>
+          <span class="text-xs font-normal text-muted">{{ topViewSubLabel }}</span>
         </div>
-        <div class="iron-svg-frame">
+        <div class="flex items-center justify-center bg-surface p-2.5">
           <svg
             viewBox="0 0 360 248"
-            class="iron-svg"
+            class="block h-auto w-full"
             role="img"
             aria-label="3D 打印顶面普通走线与熨烫密排走线俯视图"
           >
             <defs>
               <clipPath :id="`${uid}-patch-clip`">
-                <polygon :points="patchPoints" />
-              </clipPath>
-              <clipPath :id="`${uid}-top-iron-clip`">
-                <rect
-                  x="30"
-                  y="20"
-                  :width="Math.max(0, topSweepX - 30)"
-                  height="210"
-                />
+                <polygon :points="patchPointsStr" />
               </clipPath>
               <pattern
                 :id="`${uid}-base-lines`"
@@ -720,7 +655,6 @@
               </pattern>
             </defs>
 
-            <!-- Deep blue background layer (like Bambu Studio preview) -->
             <rect
               x="0"
               y="0"
@@ -729,249 +663,201 @@
               :fill="`url(#${uid}-base-lines)`"
             />
 
-            <!-- Subtle patch outline guide -->
             <polygon
-              :points="patchPoints"
+              :points="patchPointsStr"
               fill="#0c1b30"
-              fill-opacity="0.55"
+              fill-opacity="0.52"
               stroke="#5bcefa"
+              stroke-opacity="0.7"
               stroke-width="1"
               stroke-dasharray="4 4"
             />
 
-            <!-- Phase 1: 0.42 mm diagonal printed infill lines -->
-            <g :clip-path="`url(#${uid}-patch-clip)`">
-              <g
-                v-for="(line, idx) in printRasterLines"
-                :key="line.id"
-              >
-                <line
-                  v-if="idx < visiblePrintLines"
-                  :x1="line.x1"
-                  :y1="line.y1"
-                  :x2="line.x2"
-                  :y2="line.y2"
-                  stroke="#88c4d0"
-                  stroke-width="11"
-                  stroke-linecap="round"
-                />
-                <!-- Groove shadow between 0.42 mm lines -->
-                <line
-                  v-if="idx < visiblePrintLines"
-                  :x1="line.x1"
-                  :y1="line.y1"
-                  :x2="line.x2"
-                  :y2="line.y2"
-                  stroke="#4c8c9a"
-                  stroke-width="1.4"
-                  transform="translate(5.6, 5.6)"
-                />
-              </g>
-
-              <!-- Outer perimeter wall -->
-              <polygon
-                v-if="progress > 1"
-                :points="patchPoints"
-                fill="none"
-                stroke="#76bac8"
-                stroke-width="11"
-                stroke-linejoin="round"
+            <g
+              v-if="progress < 45"
+              :clip-path="`url(#${uid}-patch-clip)`"
+              opacity="0.2"
+            >
+              <line
+                v-for="seg in phase1Plan.segments"
+                :key="`ghost-${seg.id}`"
+                :x1="seg.from.x"
+                :y1="seg.from.y"
+                :x2="seg.to.x"
+                :y2="seg.to.y"
+                stroke="#9ad5e0"
+                stroke-width="1"
+                stroke-dasharray="2 3"
               />
-              <polygon
-                v-if="progress > 1"
-                :points="patchPoints"
-                fill="none"
-                stroke="#3d7482"
-                stroke-width="1.4"
-                stroke-linejoin="round"
-              />
-
-              <!-- When pinhole mode is ON: 2nd inner wall squeezing out the top tip -->
-              <g v-if="showPinhole && progress > 6">
-                <!-- Deep exposed navy cavity at the narrow tip -->
-                <polygon
-                  points="166,46 196,86 156,102 132,88"
-                  fill="#0b1f3a"
-                  stroke="#051124"
-                  stroke-width="1.5"
-                />
-                <!-- Inner wall diamond (matches actual Bambu Studio layer 18 screenshot) -->
-                <polygon
-                  points="158,106 206,96 244,158 192,184 114,178"
-                  fill="none"
-                  stroke="#66aebc"
-                  stroke-width="8.5"
-                  stroke-linejoin="round"
-                />
-                <polygon
-                  points="158,106 206,96 244,158 192,184 114,178"
-                  fill="none"
-                  stroke="#2b5864"
-                  stroke-width="1.2"
-                  stroke-linejoin="round"
-                />
-              </g>
-
-              <!-- Phase 2: Ironing ultra-dense 0.15 mm passes clipped behind sweepX -->
-              <g
-                v-if="isIroningPhase"
-                :clip-path="`url(#${uid}-top-iron-clip)`"
-              >
-                <!-- Optimal 20%: silky smooth uniform surface + dense 0.15 mm tracks -->
-                <g v-if="flowMode === 'optimal'">
-                  <polygon
-                    :points="patchPoints"
-                    fill="#9ad5e0"
-                  />
-                  <line
-                    v-for="il in ironRasterLines"
-                    :key="il.id"
-                    :x1="il.x1"
-                    :y1="il.y1"
-                    :x2="il.x2"
-                    :y2="il.y2"
-                    stroke="#bce8f0"
-                    stroke-width="1.1"
-                    stroke-opacity="0.72"
-                  />
-                  <polygon
-                    :points="patchPoints"
-                    fill="none"
-                    stroke="#5595a3"
-                    stroke-width="2"
-                  />
-                </g>
-
-                <!-- Dry 0%: coarse ridges still faintly visible + dry scuff streaks -->
-                <g v-else-if="flowMode === 'dry'">
-                  <polygon
-                    :points="patchPoints"
-                    fill="#7fb6c2"
-                    fill-opacity="0.45"
-                  />
-                  <line
-                    v-for="il in ironRasterLines"
-                    :key="il.id"
-                    :x1="il.x1"
-                    :y1="il.y1"
-                    :x2="il.x2"
-                    :y2="il.y2"
-                    stroke="#f59e0b"
-                    stroke-width="1.1"
-                    stroke-dasharray="3 5"
-                    stroke-opacity="0.85"
-                  />
-                </g>
-
-                <!-- Over 40%: messy overflow ripples and bright orange-tinted streaks -->
-                <g v-else>
-                  <polygon
-                    :points="patchPoints"
-                    fill="#95ccd6"
-                  />
-                  <line
-                    v-for="(il, idx) in ironRasterLines"
-                    :key="il.id"
-                    :x1="il.x1"
-                    :y1="il.y1"
-                    :x2="il.x2"
-                    :y2="il.y2"
-                    :stroke="idx % 2 === 0 ? '#ff8a65' : '#fdba74'"
-                    :stroke-width="idx % 2 === 0 ? 2.4 : 1.5"
-                    stroke-opacity="0.76"
-                  />
-                </g>
-
-                <!-- Deep pinhole STILL remains exposed after ironing sweeps over it! -->
-                <polygon
-                  v-if="showPinhole"
-                  points="166,46 196,86 156,102 132,88"
-                  fill="#0b1f3a"
-                  stroke="#ef4444"
-                  stroke-width="1.8"
-                />
-              </g>
             </g>
 
-            <!-- Ironing sweep guide line -->
+            <!-- Phase 1 true extrusion history -->
+            <g :clip-path="`url(#${uid}-patch-clip)`">
+              <template
+                v-for="seg in phase1Drawn"
+                :key="seg.id"
+              >
+                <g v-if="seg.kind !== 'travel'">
+                  <line
+                    :x1="seg.from.x"
+                    :y1="seg.from.y"
+                    :x2="seg.to.x"
+                    :y2="seg.to.y"
+                    :stroke="seg.kind === 'infill' ? '#3d7482' : '#285664'"
+                    :stroke-width="seg.kind === 'infill' ? 11.4 : 11"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    :x1="seg.from.x"
+                    :y1="seg.from.y"
+                    :x2="seg.to.x"
+                    :y2="seg.to.y"
+                    :stroke="seg.kind === 'inner-wall' ? '#63a9b8' : seg.kind === 'outer-wall' ? '#74b8c6' : '#8bc7d4'"
+                    :stroke-width="seg.kind === 'infill' ? 9.2 : 8.6"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    :x1="seg.from.x"
+                    :y1="seg.from.y"
+                    :x2="seg.to.x"
+                    :y2="seg.to.y"
+                    stroke="#cfeef4"
+                    stroke-opacity="0.55"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </template>
+
+              <!-- Phase 2 true ironing history -->
+              <g v-if="isIroningSweeping">
+                <g
+                  v-for="seg in phase2Drawn"
+                  :key="seg.id"
+                >
+                  <line
+                    :x1="seg.from.x"
+                    :y1="seg.from.y"
+                    :x2="seg.to.x"
+                    :y2="seg.to.y"
+                    stroke="#9cd7e2"
+                    stroke-width="6.4"
+                    stroke-linecap="round"
+                  />
+                  <line
+                    :x1="seg.from.x"
+                    :y1="seg.from.y"
+                    :x2="seg.to.x"
+                    :y2="seg.to.y"
+                    stroke="#c9eff6"
+                    stroke-opacity="0.72"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </g>
+
+              <!-- Deep 0.20 mm pinhole stays exposed after ironing passes over it -->
+              <polygon
+                v-if="showPinhole && pinholeFormedInTop"
+                :points="pinholePointsStr"
+                fill="#0b1f3a"
+                :stroke="isIroningSweeping && topNozzle.x > 165 ? '#d97706' : '#051124'"
+                stroke-width="1.8"
+              />
+            </g>
+
+            <!-- Travel line returning to ironing start -->
             <line
-              v-if="isIroningPhase && progress < 100"
-              :x1="topSweepX"
-              y1="26"
-              :x2="topSweepX"
-              y2="218"
+              v-if="isReturningToStart"
+              :x1="phase1EndPt.x"
+              :y1="phase1EndPt.y"
+              :x2="topNozzle.x"
+              :y2="topNozzle.y"
               stroke="#ff8a65"
               stroke-width="1.6"
               stroke-dasharray="4 3"
             />
 
-            <!-- Live Nozzle head indicator in Top-Down view -->
+            <!-- Live nozzle marker with exact velocity direction arrow -->
             <g
               v-if="progress > 0 && progress < 100"
-              :transform="`translate(${topNozzlePos.x}, ${topNozzlePos.y})`"
+              :transform="`translate(${topNozzle.x}, ${topNozzle.y})`"
             >
               <circle
                 r="10"
-                fill="#ff8a65"
-                fill-opacity="0.28"
-                stroke="#ff8a65"
+                :fill="topNozzle.isTravel ? '#fffbeb' : '#ff8a65'"
+                fill-opacity="0.34"
+                :stroke="topNozzle.isTravel ? '#d97706' : '#ff8a65'"
                 stroke-width="1.8"
               />
-              <circle
-                r="3.2"
-                fill="#000000"
-                stroke="#ffffff"
-                stroke-width="1.2"
-              />
+              <g :transform="`rotate(${topNozzle.angleDeg})`">
+                <path
+                  d="M -6 0 L 8 0 M 3 -4 L 8 0 L 3 4"
+                  fill="none"
+                  stroke="#ffffff"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <path
+                  d="M -6 0 L 8 0 M 3 -4 L 8 0 L 3 4"
+                  fill="none"
+                  stroke="#000000"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
             </g>
 
-            <!-- Pinhole callout badge in Top-Down view -->
-            <g v-if="showPinhole && progress > 12">
+            <!-- Pinhole callout badge -->
+            <g v-if="showPinhole && pinholeFormedInTop">
               <circle
-                cx="164"
+                cx="166"
                 cy="78"
                 r="18"
                 fill="none"
-                stroke="#ef4444"
+                stroke="#d97706"
                 stroke-width="2"
                 stroke-dasharray="4 3"
               />
               <line
-                x1="181"
+                x1="183"
                 y1="72"
-                x2="220"
+                x2="218"
                 y2="52"
-                stroke="#ef4444"
+                stroke="#d97706"
                 stroke-width="1.6"
               />
               <rect
-                x="218"
+                x="216"
                 y="34"
-                width="132"
+                width="134"
                 height="34"
-                fill="#fef2f2"
-                stroke="#dc2626"
+                fill="#fffbeb"
+                stroke="#d97706"
                 stroke-width="1.6"
               />
               <text
-                x="284"
+                x="283"
                 y="48"
                 text-anchor="middle"
-                class="svg-dim-danger"
+                class="svg-dim-warn"
               >
                 2 圈墙挤出 0.20 mm 深孔
               </text>
               <text
-                x="284"
+                x="283"
                 y="62"
                 text-anchor="middle"
-                class="svg-dim-danger-sub"
+                class="svg-dim-warn-sub"
               >
-                {{ isIroningPhase && topSweepX > 175 ? '熨烫扫过依然填不满！' : '顶面填充被内壁顶没了' }}
+                {{ isIroningSweeping && topNozzle.x > 178 ? '熨烫扫过依然填不满！' : '内壁封死尖角 · 填充进不去' }}
               </text>
             </g>
 
-            <!-- Legend bar at bottom of Top-Down view -->
+            <!-- Bottom legend -->
             <rect
               x="10"
               y="218"
@@ -987,21 +873,25 @@
               text-anchor="middle"
               class="svg-scale"
             >
-              斜线 = 普通顶面 0.42 mm · 密竖线 = 熨烫 0.15 mm（约密 3 倍）
+              45° 粗线 = 普通顶面 0.42 mm · 密竖线 = 二次熨烫 0.15 mm
             </text>
           </svg>
         </div>
       </div>
     </div>
 
+    <!-- Bottom explanation strip strictly using system surfaces & warning role -->
     <div
-      class="iron-takeaway"
-      :class="takeawayClass"
+      class="border-t-2 border-solid border-ink px-4 py-3"
+      :class="showPinhole ? 'bg-warning-bg' : 'bg-[var(--color-blockquote-bg)]'"
     >
-      <div class="iron-takeaway-title">
+      <div
+        class="text-sm font-bold"
+        :class="showPinhole ? 'text-warning-text' : 'text-ink'"
+      >
         {{ takeawayTitle }}
       </div>
-      <p class="iron-takeaway-body">
+      <p class="!m-0 !mt-1 text-sm text-ink">
         {{ takeawayBody }}
       </p>
     </div>
@@ -1009,13 +899,42 @@
 </template>
 
 <script setup lang="ts">
-type FlowMode = 'dry' | 'optimal' | 'over'
+interface Pt {
+  x: number
+  y: number
+}
+
+interface ToolSegment {
+  id: string
+  kind: 'outer-wall' | 'inner-wall' | 'infill' | 'travel' | 'iron'
+  from: Pt
+  to: Pt
+  length: number
+  cumStart: number
+  cumEnd: number
+  passIndex: number
+}
+
+interface ToolpathPlan {
+  segments: ToolSegment[]
+  totalLength: number
+}
 
 interface BeadDef {
   id: number
   x: number
   w: number
+  cx: number
   isWall: boolean
+}
+
+interface CrossBeadState {
+  bead: BeadDef
+  fill: number
+  drawX: number
+  drawW: number
+  isActive: boolean
+  passOutOfPage: boolean
 }
 
 interface IronSegment {
@@ -1023,36 +942,363 @@ interface IronSegment {
   x: number
   w: number
   grooveXs: number[]
-  beads: BeadDef[]
 }
 
 const uid = useId()
 
-const flowOptions: Array<{ id: FlowMode, label: string }> = [
-  { id: 'dry', label: '0% 干刮起毛' },
-  { id: 'optimal', label: '20% 最佳平滑' },
-  { id: 'over', label: '40% 溢料堆楞' },
-]
+const PHASE1_END = 45
+const IRON_START = 48
 
 const progress = ref(76)
 const isPlaying = ref(false)
-const flowMode = ref<FlowMode>('optimal')
 const showPinhole = ref(false)
 
 let rafId = 0
 let lastTs = 0
 
-// 6 beads across x = [48, 372], each 54px wide (representing 0.42 mm)
-const allBeads: BeadDef[] = [
-  { id: 0, x: 48, w: 54, isWall: true },
-  { id: 1, x: 102, w: 54, isWall: false },
-  { id: 2, x: 156, w: 54, isWall: true },
-  { id: 3, x: 210, w: 54, isWall: false },
-  { id: 4, x: 264, w: 54, isWall: true },
-  { id: 5, x: 318, w: 54, isWall: true },
+// Clockwise in SVG Y-down coordinates
+const PATCH_POLY: Pt[] = [
+  { x: 52, y: 196 },
+  { x: 168, y: 34 },
+  { x: 312, y: 148 },
+  { x: 242, y: 204 },
 ]
 
-// When showPinhole is enabled, bead #3 (x = 210..264) is missing (deep 0.20 mm void between walls!)
+const INNER_DIAMOND_POLY: Pt[] = [
+  { x: 96, y: 184 },
+  { x: 146, y: 112 },
+  { x: 204, y: 100 },
+  { x: 266, y: 152 },
+  { x: 230, y: 190 },
+]
+
+const PINHOLE_POLY: Pt[] = [
+  { x: 168, y: 48 },
+  { x: 200, y: 88 },
+  { x: 148, y: 100 },
+  { x: 134, y: 88 },
+]
+
+const patchPointsStr = PATCH_POLY.map(p => `${p.x},${p.y}`).join(' ')
+const pinholePointsStr = PINHOLE_POLY.map(p => `${p.x},${p.y}`).join(' ')
+
+function dist(a: Pt, b: Pt): number {
+  return Math.hypot(b.x - a.x, b.y - a.y)
+}
+
+function lerpPt(a: Pt, b: Pt, t: number): Pt {
+  return {
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+  }
+}
+
+function insetConvexPoly(poly: Pt[], offset: number): Pt[] {
+  const n = poly.length
+  const lines: Array<{ p: Pt, d: Pt }> = []
+  for (let i = 0; i < n; i++) {
+    const a = poly[i]!
+    const b = poly[(i + 1) % n]!
+    const dx = b.x - a.x
+    const dy = b.y - a.y
+    const len = Math.hypot(dx, dy) || 1
+    const nx = -dy / len
+    const ny = dx / len
+    lines.push({
+      p: { x: a.x + nx * offset, y: a.y + ny * offset },
+      d: { x: dx, y: dy },
+    })
+  }
+  const out: Pt[] = []
+  for (let i = 0; i < n; i++) {
+    const l1 = lines[i]!
+    const l2 = lines[(i + 1) % n]!
+    const denom = l1.d.x * l2.d.y - l1.d.y * l2.d.x
+    if (Math.abs(denom) < 1e-6) {
+      out.push(l1.p)
+    }
+    else {
+      const rx = l2.p.x - l1.p.x
+      const ry = l2.p.y - l1.p.y
+      const t = (rx * l2.d.y - ry * l2.d.x) / denom
+      out.push({
+        x: l1.p.x + t * l1.d.x,
+        y: l1.p.y + t * l1.d.y,
+      })
+    }
+  }
+  return out
+}
+
+function clipRayToConvexPoly(origin: Pt, dir: Pt, poly: Pt[]): [Pt, Pt] | null {
+  let tMin = -1e9
+  let tMax = 1e9
+  const n = poly.length
+  for (let i = 0; i < n; i++) {
+    const a = poly[i]!
+    const b = poly[(i + 1) % n]!
+    const nx = -(b.y - a.y)
+    const ny = b.x - a.x
+    const num = (a.x - origin.x) * nx + (a.y - origin.y) * ny
+    const den = dir.x * nx + dir.y * ny
+    if (Math.abs(den) < 1e-9) {
+      if (num > 0) return null
+    }
+    else if (den > 0) {
+      tMin = Math.max(tMin, num / den)
+    }
+    else {
+      tMax = Math.min(tMax, num / den)
+    }
+  }
+  if (tMax <= tMin + 2) return null
+  return [
+    { x: origin.x + tMin * dir.x, y: origin.y + tMin * dir.y },
+    { x: origin.x + tMax * dir.x, y: origin.y + tMax * dir.y },
+  ]
+}
+
+function buildPlan(raw: Array<{ id: string, kind: ToolSegment['kind'], from: Pt, to: Pt, passIndex: number }>): ToolpathPlan {
+  const segments: ToolSegment[] = []
+  let cum = 0
+  for (const item of raw) {
+    const length = dist(item.from, item.to)
+    if (length < 0.5) continue
+    segments.push({
+      ...item,
+      length,
+      cumStart: cum,
+      cumEnd: cum + length,
+    })
+    cum += length
+  }
+  return { segments, totalLength: cum }
+}
+
+function buildPhase1Plan(withPinhole: boolean): ToolpathPlan {
+  const raw: Array<{ id: string, kind: ToolSegment['kind'], from: Pt, to: Pt, passIndex: number }> = []
+  const outerTrace = insetConvexPoly(PATCH_POLY, 4.5)
+  for (let i = 0; i < outerTrace.length; i++) {
+    raw.push({
+      id: `ow-${i}`,
+      kind: 'outer-wall',
+      from: outerTrace[i]!,
+      to: outerTrace[(i + 1) % outerTrace.length]!,
+      passIndex: 0,
+    })
+  }
+  let cursor = outerTrace[0]!
+
+  let infillPoly = insetConvexPoly(PATCH_POLY, 9)
+  if (withPinhole) {
+    raw.push({
+      id: 'tr-inner',
+      kind: 'travel',
+      from: cursor,
+      to: INNER_DIAMOND_POLY[0]!,
+      passIndex: 0,
+    })
+    for (let i = 0; i < INNER_DIAMOND_POLY.length; i++) {
+      raw.push({
+        id: `iw-${i}`,
+        kind: 'inner-wall',
+        from: INNER_DIAMOND_POLY[i]!,
+        to: INNER_DIAMOND_POLY[(i + 1) % INNER_DIAMOND_POLY.length]!,
+        passIndex: 0,
+      })
+    }
+    cursor = INNER_DIAMOND_POLY[0]!
+    infillPoly = insetConvexPoly(INNER_DIAMOND_POLY, 6)
+  }
+
+  const dir: Pt = { x: Math.SQRT1_2, y: -Math.SQRT1_2 }
+  const norm: Pt = { x: Math.SQRT1_2, y: Math.SQRT1_2 }
+  const spacing = 12.2
+  const infillLines: Array<[Pt, Pt]> = []
+
+  for (let s = 120; s <= 360; s += spacing) {
+    const origin: Pt = { x: norm.x * s, y: norm.y * s }
+    const clipped = clipRayToConvexPoly(origin, dir, infillPoly)
+    if (clipped) {
+      infillLines.push(clipped)
+    }
+  }
+
+  infillLines.forEach((pair, idx) => {
+    const from = idx % 2 === 0 ? pair[0] : pair[1]
+    const to = idx % 2 === 0 ? pair[1] : pair[0]
+    raw.push({
+      id: `conn-${idx}`,
+      kind: idx === 0 ? 'travel' : 'infill',
+      from: cursor,
+      to: from,
+      passIndex: idx,
+    })
+    raw.push({
+      id: `inf-${idx}`,
+      kind: 'infill',
+      from,
+      to,
+      passIndex: idx,
+    })
+    cursor = to
+  })
+
+  return buildPlan(raw)
+}
+
+function buildPhase2Plan(): ToolpathPlan {
+  const raw: Array<{ id: string, kind: ToolSegment['kind'], from: Pt, to: Pt, passIndex: number }> = []
+  const ironPoly = insetConvexPoly(PATCH_POLY, 2.5)
+  const dir: Pt = { x: 0, y: 1 }
+  const spacing = 4.5
+  let passIdx = 0
+  let cursor: Pt | null = null
+
+  for (let x = 56; x <= 308; x += spacing) {
+    const clipped = clipRayToConvexPoly({ x, y: 0 }, dir, ironPoly)
+    if (!clipped) continue
+    const from = passIdx % 2 === 0 ? clipped[0] : clipped[1]
+    const to = passIdx % 2 === 0 ? clipped[1] : clipped[0]
+    if (cursor) {
+      raw.push({
+        id: `ir-step-${passIdx}`,
+        kind: 'iron',
+        from: cursor,
+        to: from,
+        passIndex: passIdx,
+      })
+    }
+    raw.push({
+      id: `ir-${passIdx}`,
+      kind: 'iron',
+      from,
+      to,
+      passIndex: passIdx,
+    })
+    cursor = to
+    passIdx++
+  }
+
+  return buildPlan(raw)
+}
+
+const phase1NormalPlan = buildPhase1Plan(false)
+const phase1PinholePlan = buildPhase1Plan(true)
+const phase2Plan = buildPhase2Plan()
+
+const phase1Plan = computed(() => (showPinhole.value ? phase1PinholePlan : phase1NormalPlan))
+
+function sampleToolpath(plan: ToolpathPlan, ratio: number) {
+  const clamped = Math.max(0, Math.min(1, ratio))
+  const targetLen = clamped * plan.totalLength
+  const drawn: ToolSegment[] = []
+  const lastSeg = plan.segments[plan.segments.length - 1]
+  let nozzlePt: Pt = plan.segments[0]?.from ?? { x: 56, y: 196 }
+  let angleDeg = 0
+  let activeKind: ToolSegment['kind'] = 'outer-wall'
+
+  for (const seg of plan.segments) {
+    if (seg.cumEnd <= targetLen) {
+      drawn.push(seg)
+      nozzlePt = seg.to
+      angleDeg = (Math.atan2(seg.to.y - seg.from.y, seg.to.x - seg.from.x) * 180) / Math.PI
+      activeKind = seg.kind
+    }
+    else if (seg.cumStart < targetLen) {
+      const localT = (targetLen - seg.cumStart) / seg.length
+      const endPt = lerpPt(seg.from, seg.to, localT)
+      drawn.push({
+        ...seg,
+        to: endPt,
+        length: seg.length * localT,
+      })
+      nozzlePt = endPt
+      angleDeg = (Math.atan2(seg.to.y - seg.from.y, seg.to.x - seg.from.x) * 180) / Math.PI
+      activeKind = seg.kind
+      break
+    }
+    else {
+      break
+    }
+  }
+
+  if (clamped >= 1 && lastSeg) {
+    nozzlePt = lastSeg.to
+    angleDeg = (Math.atan2(lastSeg.to.y - lastSeg.from.y, lastSeg.to.x - lastSeg.from.x) * 180) / Math.PI
+  }
+
+  return { drawn, nozzlePt, angleDeg, activeKind }
+}
+
+const isReturningToStart = computed(() => progress.value > PHASE1_END && progress.value < IRON_START)
+const isIroningSweeping = computed(() => progress.value >= IRON_START)
+
+const phase1Ratio = computed(() => Math.max(0, Math.min(1, progress.value / PHASE1_END)))
+const phase2Ratio = computed(() => {
+  if (progress.value <= IRON_START) return 0
+  return Math.max(0, Math.min(1, (progress.value - IRON_START) / (100 - IRON_START)))
+})
+
+const phase1Sample = computed(() => sampleToolpath(phase1Plan.value, phase1Ratio.value))
+const phase2Sample = computed(() => sampleToolpath(phase2Plan, phase2Ratio.value))
+
+const phase1Drawn = computed(() => phase1Sample.value.drawn)
+const phase2Drawn = computed(() => (isIroningSweeping.value ? phase2Sample.value.drawn : []))
+
+const phase1EndPt = computed<Pt>(() => {
+  const segs = phase1Plan.value.segments
+  return segs[segs.length - 1]?.to ?? { x: 240, y: 180 }
+})
+
+const phase2StartPt: Pt = phase2Plan.segments[0]?.from ?? { x: 56, y: 192 }
+
+const topNozzle = computed(() => {
+  if (progress.value <= PHASE1_END) {
+    const s = phase1Sample.value
+    return {
+      x: s.nozzlePt.x,
+      y: s.nozzlePt.y,
+      angleDeg: s.angleDeg,
+      isTravel: s.activeKind === 'travel',
+    }
+  }
+  if (isReturningToStart.value) {
+    const t = (progress.value - PHASE1_END) / (IRON_START - PHASE1_END)
+    const pt = lerpPt(phase1EndPt.value, phase2StartPt, t)
+    const angleDeg = (Math.atan2(phase2StartPt.y - phase1EndPt.value.y, phase2StartPt.x - phase1EndPt.value.x) * 180) / Math.PI
+    return {
+      x: pt.x,
+      y: pt.y,
+      angleDeg,
+      isTravel: true,
+    }
+  }
+  const s = phase2Sample.value
+  return {
+    x: s.nozzlePt.x,
+    y: s.nozzlePt.y,
+    angleDeg: s.angleDeg,
+    isTravel: false,
+  }
+})
+
+const pinholeFormedInTop = computed(() => {
+  if (!showPinhole.value) return false
+  if (progress.value >= PHASE1_END) return true
+  return phase1Drawn.value.some(seg => seg.id === 'iw-3')
+})
+
+// Cross-Section beads
+const allBeads: BeadDef[] = [
+  { id: 0, x: 48, w: 54, cx: 75, isWall: true },
+  { id: 1, x: 102, w: 54, cx: 129, isWall: false },
+  { id: 2, x: 156, w: 54, cx: 183, isWall: true },
+  { id: 3, x: 210, w: 54, cx: 237, isWall: false },
+  { id: 4, x: 264, w: 54, cx: 291, isWall: true },
+  { id: 5, x: 318, w: 54, cx: 345, isWall: true },
+]
+
 const beads = computed<BeadDef[]>(() => {
   if (!showPinhole.value) {
     return allBeads.map(b => ({ ...b, isWall: b.id === 0 || b.id === 5 }))
@@ -1066,240 +1312,192 @@ const pinholeRect = {
   cx: 237,
 }
 
-const isIroningPhase = computed(() => progress.value >= 45)
+const crossPhase1State = computed(() => {
+  const list = beads.value
+  const count = list.length
+  const t = phase1Ratio.value
+  if (t <= 0) {
+    return { nozzleX: list[0]!.cx, isTravel: true, moveDir: 0, activeIdx: -1, activeFill: 0, completedCount: 0 }
+  }
+  if (t >= 1) {
+    return { nozzleX: list[count - 1]!.cx, isTravel: false, moveDir: 0, activeIdx: -1, activeFill: 1, completedCount: count }
+  }
 
-const ironRatio = computed(() => {
-  if (progress.value <= 45) return 0
-  return Math.min(1, (progress.value - 45) / 55)
+  const slotSize = 1 / count
+  const idx = Math.min(count - 1, Math.floor(t / slotSize))
+  const local = (t - idx * slotSize) / slotSize
+  const travelFrac = idx === 0 ? 0 : 0.24
+
+  if (idx > 0 && local < travelFrac) {
+    const travelT = local / travelFrac
+    const prevX = list[idx - 1]!.cx
+    const nextX = list[idx]!.cx
+    return {
+      nozzleX: prevX + (nextX - prevX) * travelT,
+      isTravel: true,
+      moveDir: 1,
+      activeIdx: -1,
+      activeFill: 0,
+      completedCount: idx,
+    }
+  }
+
+  const depT = (local - travelFrac) / (1 - travelFrac)
+  return {
+    nozzleX: list[idx]!.cx,
+    isTravel: false,
+    moveDir: 0,
+    activeIdx: idx,
+    activeFill: Math.max(0, Math.min(1, depT)),
+    completedCount: idx,
+  }
 })
 
-const printedBeadCount = computed(() => {
-  if (progress.value >= 45) return 6
-  return Math.ceil((progress.value / 45) * 6)
+const crossBeadStates = computed<CrossBeadState[]>(() => {
+  const list = beads.value
+  const st = crossPhase1State.value
+  return list.map((bead, idx) => {
+    let fill = 0
+    let isActive = false
+    if (progress.value >= PHASE1_END || idx < st.completedCount) {
+      fill = 1
+    }
+    else if (idx === st.activeIdx) {
+      fill = st.activeFill
+      isActive = true
+    }
+    const drawW = fill > 0 ? 14 + (bead.w - 14) * fill : 0
+    return {
+      bead,
+      fill,
+      drawX: bead.cx - drawW / 2,
+      drawW,
+      isActive,
+      passOutOfPage: idx % 2 === 0,
+    }
+  })
 })
 
+const completedCrossBeadCount = computed(() => {
+  if (progress.value >= PHASE1_END) return beads.value.length
+  return crossPhase1State.value.completedCount
+})
+
+const pinholeRevealedInCross = computed(() => {
+  if (!showPinhole.value) return false
+  if (progress.value >= PHASE1_END) return true
+  return crossPhase1State.value.completedCount >= 3
+})
+
+const ironXNorm = computed(() => {
+  if (!isIroningSweeping.value) return 0
+  if (progress.value >= 100) return 1
+  return Math.max(0, Math.min(1, (phase2Sample.value.nozzlePt.x - 56) / (308 - 56)))
+})
+
+const ironClipX = computed(() => 48 + ironXNorm.value * 324)
+
+const crossNozzleState = computed(() => {
+  if (progress.value <= PHASE1_END) {
+    const st = crossPhase1State.value
+    return {
+      x: st.nozzleX,
+      yOffset: st.isTravel && progress.value > 0 ? -4 : 0,
+      moveDir: st.moveDir,
+      isTravel: st.isTravel,
+      extrudingPhase1: !st.isTravel && progress.value > 0 && progress.value < PHASE1_END,
+      extrudingIron: false,
+      overPinhole: false,
+    }
+  }
+  if (isReturningToStart.value) {
+    const t = (progress.value - PHASE1_END) / (IRON_START - PHASE1_END)
+    const startX = beads.value[beads.value.length - 1]!.cx
+    return {
+      x: startX + (48 - startX) * t,
+      yOffset: -6,
+      moveDir: -1,
+      isTravel: true,
+      extrudingPhase1: false,
+      extrudingIron: false,
+      overPinhole: false,
+    }
+  }
+  const x = ironClipX.value
+  const overPinhole = showPinhole.value && x >= pinholeRect.x + 6 && x <= pinholeRect.x + pinholeRect.w - 6
+  return {
+    x,
+    yOffset: 0,
+    moveDir: progress.value < 100 ? 1 : 0,
+    isTravel: false,
+    extrudingPhase1: false,
+    extrudingIron: progress.value < 100,
+    overPinhole,
+  }
+})
+
+const zLabelOnLeft = computed(() => crossNozzleState.value.x >= 210)
+
+const ironedSegments = computed<IronSegment[]>(() => {
+  if (!showPinhole.value) {
+    return [{ id: 'full', x: 48, w: 324, grooveXs: [102, 156, 210, 264, 318] }]
+  }
+  return [
+    { id: 'left', x: 48, w: 162, grooveXs: [102, 156] },
+    { id: 'right', x: 264, w: 108, grooveXs: [318] },
+  ]
+})
+
+// Status & simple explanation copy
 const presetStage = computed<'printed' | 'ironing' | 'done' | null>(() => {
-  if (Math.abs(progress.value - 45) < 1.5) return 'printed'
-  if (progress.value > 46 && progress.value < 98) return 'ironing'
+  if (Math.abs(progress.value - PHASE1_END) < 1.5) return 'printed'
+  if (progress.value >= IRON_START && progress.value < 98.5) return 'ironing'
   if (progress.value >= 99.5) return 'done'
   return null
 })
 
-function beadVisible(idx: number): boolean {
-  const bead = beads.value[idx]
-  if (!bead) return false
-  return bead.id < printedBeadCount.value
-}
-
-function beadTopY(idx: number): number {
-  const bead = beads.value[idx]
-  if (!bead) return 122
-  if (progress.value >= 45) return 122
-  const slotStart = (bead.id / 6) * 45
-  const slotEnd = ((bead.id + 1) / 6) * 45
-  if (progress.value >= slotEnd) return 122
-  const local = Math.max(0, Math.min(1, (progress.value - slotStart) / (slotEnd - slotStart)))
-  return 186 - local * 64
-}
-
-const ironClipX = computed(() => 48 + ironRatio.value * 324)
-
-const crossNozzleX = computed(() => {
-  if (progress.value <= 0) return 75
-  if (progress.value < 45) {
-    const t = progress.value / 45
-    return 75 + t * (345 - 75)
-  }
-  return ironClipX.value
-})
-
-const ironedSegments = computed<IronSegment[]>(() => {
-  if (!showPinhole.value) {
-    return [
-      {
-        id: 'full',
-        x: 48,
-        w: 324,
-        grooveXs: [102, 156, 210, 264, 318],
-        beads: beads.value,
-      },
-    ]
-  }
-  return [
-    {
-      id: 'left',
-      x: 48,
-      w: 162,
-      grooveXs: [102, 156],
-      beads: beads.value.filter(b => b.id < 3),
-    },
-    {
-      id: 'right',
-      x: 264,
-      w: 108,
-      grooveXs: [318],
-      beads: beads.value.filter(b => b.id > 3),
-    },
-  ]
-})
-
-function dryBeadPath(x: number, w: number): string {
-  const r = 10
-  return `M ${x} 186 L ${x} ${124 + r} Q ${x} 124 ${x + r} 124 L ${x + w - r} 124 Q ${x + w} 124 ${x + w} ${124 + r} L ${x + w} 186 Z`
-}
-
-function dryFuzzPath(x: number, w: number): string {
-  const parts: string[] = []
-  const step = 12
-  for (let cx = x + 6; cx < x + w - 6; cx += step) {
-    const h = (cx % 24 === 6) ? 6 : 4
-    parts.push(`M ${cx} 124 L ${cx + 3} ${124 - h} L ${cx + 6} 124`)
-  }
-  return parts.join(' ')
-}
-
-function overflowRidgePath(x: number, w: number): string {
-  const pts: string[] = [`M ${x} 122`]
-  const wave = 18
-  for (let cx = x; cx < x + w; cx += wave) {
-    const mid = Math.min(x + w, cx + wave / 2)
-    const end = Math.min(x + w, cx + wave)
-    pts.push(`Q ${mid} 110 ${end} 120`)
-  }
-  pts.push(`L ${x + w} 127 L ${x} 127 Z`)
-  return pts.join(' ')
-}
-
-// Top-down view geometry (narrow angled ice-blue triangle patch)
-const patchPoints = '56,196 168,36 312,150 242,204'
-
-const printRasterLines = Array.from({ length: 18 }, (_, i) => {
-  const offset = -40 + i * 20
-  return {
-    id: `p-${i}`,
-    x1: 30 + offset,
-    y1: 220,
-    x2: 220 + offset,
-    y2: 30,
-  }
-})
-
-const ironRasterLines = Array.from({ length: 48 }, (_, i) => {
-  const x = 44 + i * 5.8
-  return {
-    id: `i-${i}`,
-    x1: x,
-    y1: 30,
-    x2: x,
-    y2: 212,
-  }
-})
-
-const visiblePrintLines = computed(() => {
-  if (progress.value >= 45) return printRasterLines.length
-  if (progress.value <= 8) return 0
-  const t = (progress.value - 8) / 37
-  return Math.ceil(t * printRasterLines.length)
-})
-
-const topSweepX = computed(() => 48 + ironRatio.value * 272)
-
-const topNozzlePos = computed(() => {
-  if (progress.value < 45) {
-    const t = progress.value / 45
-    const x = 68 + t * 224
-    const zigzag = Math.sin(t * Math.PI * 16) * 44
-    return {
-      x,
-      y: Math.max(54, Math.min(194, 130 + zigzag)),
-    }
-  }
-  const t = ironRatio.value
-  const x = topSweepX.value
-  const zigzag = Math.sin(t * Math.PI * 28) * 58
-  return {
-    x,
-    y: Math.max(52, Math.min(196, 128 + zigzag)),
-  }
-})
-
-// Status bar pills & teaching copy
 const stageLabel = computed(() => {
-  if (progress.value < 45) return '1. 普通顶面打印'
+  if (progress.value < PHASE1_END) return '1. 普通顶面打印'
+  if (isReturningToStart.value) return '回位起烫点'
   if (progress.value < 99.5) return '2. 顶面熨烫中'
   return '熨烫完成'
 })
 
-const stagePillClass = computed(() => {
-  if (progress.value < 45) return ''
-  return flowMode.value === 'optimal' && !showPinhole.value ? 'ok' : 'warn'
-})
-
 const nozzleZLabel = computed(() => {
-  return progress.value < 45 ? '3.80 mm（正常挤出）' : '3.80 mm（ΔZ = 0 不抬升）'
+  return progress.value < IRON_START ? '3.80 mm' : '3.80 mm（不抬升）'
 })
 
 const spacingLabel = computed(() => {
-  return progress.value < 45 ? '0.42 mm' : '0.15 mm（密 2.8×）'
-})
-
-const flowBadgeLabel = computed(() => {
-  if (flowMode.value === 'dry') return '0% 干刮'
-  if (flowMode.value === 'optimal') return '20% · 膜厚 ~0.0165 mm'
-  return '40% 溢料'
-})
-
-const flowPillClass = computed(() => {
-  if (flowMode.value === 'optimal') return 'ok'
-  if (flowMode.value === 'dry') return 'warn'
-  return 'danger'
+  return progress.value < IRON_START ? '0.42 mm' : '0.15 mm（密近 3 倍）'
 })
 
 const topViewSubLabel = computed(() => {
-  if (progress.value < 45) return '45° 单调填充 · 0.42 mm 间距'
-  return '二次极密扫描 · 0.15 mm 间距'
-})
-
-const takeawayClass = computed(() => {
-  if (showPinhole.value) return 'is-danger'
-  if (!isIroningPhase.value) return ''
-  if (flowMode.value === 'optimal') return 'is-ok'
-  if (flowMode.value === 'dry') return 'is-warn'
-  return 'is-danger'
+  if (progress.value < PHASE1_END) return '外墙 → 45° 往复填充（0.42 mm）'
+  if (isReturningToStart.value) return '空驶回左侧起烫点'
+  return '二次极密往复熨烫（0.15 mm）'
 })
 
 const takeawayTitle = computed(() => {
   if (showPinhole.value) {
-    return '关键结论：0.0165 mm 的熨烫膜，填不满 0.20 mm 深的孔洞'
+    return '为什么熨烫救不了 0.20 mm 的大针孔？'
   }
-  if (!isIroningPhase.value) {
-    return '阶段 1：普通顶面（0.42 mm 线距）天然留有微米级沟槽'
+  if (!isIroningSweeping.value) {
+    return '普通顶面（0.42 mm 线距）天然会留下微米级沟槽'
   }
-  if (flowMode.value === 'optimal') {
-    return '20% 最佳流量：热熔压平凸棱 + 微量熔料填平沟槽'
-  }
-  if (flowMode.value === 'dry') {
-    return '0% 流量（干刮）：缺少熔料补缝，哑光 PLA 极易起毛发白'
-  }
-  return '40% 过高流量：多余熔料无处可去，被喷嘴平底挤成堆楞'
+  return '顶面熨烫：原高度不抬升，用 220°C 喷嘴平底二次抹平'
 })
 
 const takeawayBody = computed(() => {
   if (showPinhole.value) {
-    return '当窄色块因为「顶部区域阈值 = 200%」被强塞进第 2 圈内壁时，尖角处会空出整整一层（0.20 mm）深的大洞——深度是熨烫膜（0.0165 mm）的 12 倍。开熨烫不仅填不满大孔，还会让 36 枚满盘多花 1.5 小时；把阈值改成 0% 恢复单层墙才是治本。'
+    return '熨烫抹出的平滑膜厚度只有 0.0165 mm，只能填平线条之间的微沟槽；遇到 2 圈墙挤出来的一整层（0.20 mm）深洞时，深度是熨烫膜的 12 倍，喷嘴扫过去也填不满。'
   }
-  if (!isIroningPhase.value) {
-    return '0.4 mm 喷嘴并排挤出圆顶状线条，线与线之间存在约 0.03~0.04 mm 的微沟槽。拖动进度条跨过 45%，观察喷嘴如何在不抬升 Z 轴的情况下二次扫过平面。'
+  if (!isIroningSweeping.value) {
+    return '0.4 mm 喷嘴并排挤出圆顶状塑料丝，线条之间留有细微凹槽。点「播放动画」或把进度条拖过 45%，看喷嘴如何原高度再扫一遍。'
   }
-  if (flowMode.value === 'optimal') {
-    return '220°C 喷嘴平底贴着 Z = 3.80 mm 以 0.15 mm 密排滑过，将圆顶凸棱烫软压平，同时挤出约 20% 微量熔料恰好填满线间微沟槽，形成平整顺滑的表面。'
-  }
-  if (flowMode.value === 'dry') {
-    return '流量过低时几乎没有新熔料填进沟槽，高温金属平底反复干磨已经冷却的顶面，不仅沟槽还在，还容易把哑光 PLA 刮出毛刺和划痕。'
-  }
-  return '熨烫间隙极小，40% 的过量熔料挤不进微沟槽，会被喷嘴边缘像推土机一样挤到两侧堆出粗糙的波纹楞和边角溢料疙瘩。'
+  return '顶面刚打完时喷嘴不抬高，以密近 3 倍的 0.15 mm 间距再次扫过平面：220°C 的金属平底把凸棱微微烫软压平，顺手带入极少量熔料填满微沟槽。'
 })
 
+// Playback
 function stopLoop() {
   isPlaying.value = false
   if (rafId) {
@@ -1313,8 +1511,7 @@ function tick(now: number) {
   if (!lastTs) lastTs = now
   const dt = Math.min(0.05, (now - lastTs) / 1000)
   lastTs = now
-  // Full 0 -> 100% playback takes ~7.5s
-  const next = progress.value + dt * 13.5
+  const next = progress.value + dt * 10.5
   if (next >= 100) {
     progress.value = 100
     stopLoop()
@@ -1351,17 +1548,9 @@ function onScrub() {
   stopLoop()
 }
 
-function selectFlow(mode: FlowMode) {
-  flowMode.value = mode
-  if (progress.value < 50) {
-    stopLoop()
-    progress.value = 82
-  }
-}
-
 function togglePinhole() {
   showPinhole.value = !showPinhole.value
-  if (showPinhole.value && progress.value < 50) {
+  if (showPinhole.value && progress.value < 54) {
     stopLoop()
     progress.value = 92
   }
@@ -1373,298 +1562,45 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.ironing-demo,
-.ironing-demo * {
-  box-sizing: border-box;
-}
-
-.ironing-demo {
-  --i-bg: #ffffff;
-  --i-surface: #fafafa;
-  --i-surface-2: #f3f3f3;
-  --i-border: #000000;
-  --i-text: #111111;
-  --i-muted: #555555;
-  --i-accent: #ff8a65;
-  --i-accent-text: #b45309;
-  border: 2px solid var(--i-border);
-  border-radius: 0;
-  background: var(--i-bg);
-  color: var(--i-text);
-  margin: 24px 0;
-  overflow: hidden;
-  font-family: inherit;
-}
-
-.iron-diag {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--i-surface);
-  border-bottom: 2px solid var(--i-border);
-  font-size: 12px;
-}
-
-.iron-pill {
-  padding: 3px 9px;
-  border-radius: 0;
-  background: #ffffff;
-  border: 2px solid var(--i-border);
-  color: var(--i-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.iron-pill b {
-  color: var(--i-text);
-  font-weight: 700;
-}
-
-.iron-pill.ok {
-  background: #f0fdf4;
-  border-color: #15803d;
-  color: #166534;
-}
-
-.iron-pill.ok b {
-  color: #15803d;
-}
-
-.iron-pill.warn {
-  background: #fffbeb;
-  border-color: #d97706;
-  color: #92400e;
-}
-
-.iron-pill.warn b {
-  color: #b45309;
-}
-
-.iron-pill.danger {
-  background: #fef2f2;
-  border-color: #dc2626;
-  color: #991b1b;
-}
-
-.iron-pill.danger b {
-  color: #dc2626;
-}
-
-.iron-toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 16px;
-  border-bottom: 2px solid var(--i-border);
-  background: #ffffff;
-}
-
-.iron-split-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 24px;
-  align-items: flex-start;
-  justify-content: space-between;
-}
-
-.iron-control-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.iron-group-label {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--i-muted);
-}
-
-.iron-btn-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.iron-btn {
-  appearance: none;
-  border: 2px solid var(--i-border);
-  background: #ffffff;
-  color: #000000;
-  border-radius: 0;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
-}
-
-.iron-btn:hover {
-  background: #000000;
-  color: #ffffff;
-}
-
-.iron-btn:active {
-  transform: scale(0.96);
-}
-
-.iron-btn:focus-visible {
-  outline: 2px solid var(--i-accent-text);
-  outline-offset: 2px;
-}
-
-.iron-btn.primary {
-  background: #000000;
-  color: #ffffff;
-}
-
-.iron-btn.primary:hover {
-  background: var(--i-accent);
-  color: #000000;
-}
-
-.iron-btn.active {
-  background: var(--i-accent);
-  color: #000000;
-}
-
-.iron-btn.active-danger {
-  background: #dc2626;
-  border-color: #000000;
-  color: #ffffff;
-}
-
-.iron-btn.active-danger:hover {
-  background: #b91c1c;
-  color: #ffffff;
-}
-
-.iron-scrubber-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.iron-scrubber-labels {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--i-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.iron-scrubber-labels .is-hot {
-  color: #000000;
-  font-weight: 700;
-}
-
-.iron-phase-mark {
-  color: var(--i-accent-text);
-  font-weight: 700;
-}
-
-.iron-range-track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 24px;
-}
-
-.iron-range-split {
-  position: absolute;
-  left: 45%;
-  top: 2px;
-  bottom: 2px;
-  width: 2px;
-  background: var(--i-accent-text);
-  pointer-events: none;
-  z-index: 1;
-}
-
 .iron-range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 10px;
   margin: 0;
-  background: linear-gradient(90deg, #e5e7eb 0 45%, #ffedd5 45% 100%);
-  border: 2px solid #000000;
+  background: linear-gradient(90deg, var(--color-subtle) 0 45%, var(--color-warning-bg) 45% 100%);
+  border: var(--border);
   border-radius: 0;
   cursor: pointer;
+}
+
+.iron-range:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 .iron-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 18px;
-  height: 22px;
-  background: #000000;
-  border: 2px solid #000000;
+  height: 24px;
+  background: var(--color-ink);
+  border: var(--border);
   border-radius: 0;
   cursor: grab;
 }
 
 .iron-range::-webkit-slider-thumb:hover {
-  background: var(--i-accent);
+  background: var(--color-accent);
 }
 
 .iron-range::-moz-range-thumb {
   width: 18px;
-  height: 22px;
-  background: #000000;
-  border: 2px solid #000000;
+  height: 24px;
+  background: var(--color-ink);
+  border: var(--border);
   border-radius: 0;
   cursor: grab;
-}
-
-.iron-views {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  background: var(--i-surface-2);
-}
-
-.iron-panel {
-  background: #ffffff;
-  border: 2px solid var(--i-border);
-  display: flex;
-  flex-direction: column;
-}
-
-.iron-panel-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 10px 12px;
-  background: var(--i-surface);
-  border-bottom: 2px solid var(--i-border);
-  font-size: 13px;
-  font-weight: 700;
-  color: #000000;
-}
-
-.iron-panel-sub {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--i-muted);
-}
-
-.iron-svg-frame {
-  padding: 10px;
-  background: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.iron-svg {
-  width: 100%;
-  height: auto;
-  display: block;
 }
 
 .svg-label-inv {
@@ -1683,94 +1619,24 @@ onBeforeUnmount(() => {
 .svg-dim {
   font-size: 10px;
   font-weight: 700;
-  fill: #111111;
-}
-
-.svg-dim-blue {
-  font-size: 10px;
-  font-weight: 700;
-  fill: #0369a1;
+  fill: var(--color-text);
 }
 
 .svg-dim-warn {
   font-size: 10px;
   font-weight: 700;
-  fill: #b45309;
+  fill: var(--color-warning-text);
 }
 
-.svg-dim-danger {
-  font-size: 10px;
-  font-weight: 800;
-  fill: #dc2626;
-}
-
-.svg-dim-danger-sub {
+.svg-dim-warn-sub {
   font-size: 9.5px;
   font-weight: 700;
-  fill: #991b1b;
+  fill: var(--color-warning-text);
 }
 
 .svg-scale {
   font-size: 10.5px;
   font-weight: 700;
-  fill: #333333;
-}
-
-.iron-takeaway {
-  padding: 12px 16px;
-  border-top: 2px solid var(--i-border);
-  background: var(--i-surface);
-}
-
-.iron-takeaway.is-ok {
-  background: #f0fdf4;
-}
-
-.iron-takeaway.is-warn {
-  background: #fffbeb;
-}
-
-.iron-takeaway.is-danger {
-  background: #fef2f2;
-}
-
-.iron-takeaway-title {
-  font-size: 13px;
-  font-weight: 800;
-  color: #000000;
-  margin-bottom: 4px;
-}
-
-.iron-takeaway.is-ok .iron-takeaway-title {
-  color: #166534;
-}
-
-.iron-takeaway.is-warn .iron-takeaway-title {
-  color: #92400e;
-}
-
-.iron-takeaway.is-danger .iron-takeaway-title {
-  color: #991b1b;
-}
-
-.iron-takeaway-body {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: #222222;
-}
-
-@media screen and (max-width: 780px) {
-  .iron-views {
-    grid-template-columns: 1fr;
-    padding: 12px;
-    gap: 12px;
-  }
-
-  .iron-toolbar,
-  .iron-diag,
-  .iron-takeaway {
-    padding: 12px;
-  }
+  fill: var(--color-text-muted);
 }
 </style>
