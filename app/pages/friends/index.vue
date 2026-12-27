@@ -39,6 +39,7 @@ const cards: CardData[] = [
   { name: 'AyakaNeko', imageUrl: 'https://neko.ayaka.moe/img/avatar.jpg', url: 'https://neko.ayaka.moe/' },
   { name: '朵琳', imageUrl: 'https://blog.high-spirits.me/images/avatar.jpg', url: 'https://blog.high-spirits.me/' },
   { name: 'Remi IO 🦇', imageUrl: 'https://raw.githubusercontent.com/u-u-z/u-u-z/main/img/Remi_IO.JPG', url: 'https://linux.dog' },
+  { name: 'sed-i', imageUrl: 'https://sed-i.org', url: 'https://sed-i.org' },
 ]
 
 useSeoMeta({
